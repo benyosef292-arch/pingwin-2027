@@ -5,7 +5,7 @@ try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch(e) { 
 
 const PHASES = [
   { id:"p1", key:"israel", num:"שלב 1",  title:"לפני היציאה — בארץ", desc:"הכנת צוות, תשתית משרדית, תיאום שבוע ההכנה מול ספקים והכנה לעונה.", note:"מתבצע לפני הטיסה" },
-  { id:"p2", key:"onsite", num:"שלב 2",  title:"שבוע ההכנה באתר", desc:"90 משימות שטח: התמקמות, ספקים, סבב עיירה, ריקו, תיקוף וסגירה.", note:"בשבוע ההכנה כולם עושים הכל" },
+  { id:"p2", key:"onsite", num:"שלב 2",  title:"שבוע ההכנה באתר", desc:"משימות השטח לפי קטגוריות.", note:"בשבוע ההכנה כולם עושים הכל" },
   { id:"p3", key:"equip",  num:"רשימה",  title:"ציוד מהארץ", desc:"רשימת הציוד לפי קטגוריות, עם כמויות והערות — לפני האריזה.", note:"כמויות “תלוי” + אקסטרה" }
 ];
 
@@ -32,7 +32,7 @@ function pgLock(root){
 new MutationObserver(() => pgLock()).observe(document.documentElement, { childList: true, subtree: true });
 /* display names (internal category keys stay the same so saved checks keep working) */
 const CAT_LABEL = { "שבוע הכנה (מרחוק)": "תיאום שבוע ההכנה" };
-const catLabel = c => CAT_LABEL[c] || c;
+const catLabel = c => { c = String(c).replace(/^c:/, ""); return CAT_LABEL[c] || c; };
 function readOrder(){ try { return JSON.parse(localStorage.getItem(ORDER_KEY) || "{}") || {}; } catch(e){ return {}; } }
 function sortByOrder(list, key){
   const o = readOrder()[key]; if (!Array.isArray(o)) return list;
@@ -97,6 +97,7 @@ function renderPhase(pid){
     G = keys.map(k => ({ cat: 'm:' + k, meet: k }));
     placed = keys.map(k => flat.filter(x => x.eff === k).map(x => Object.assign(x, { oc: 'm:' + k })));
   }
+  if (pid === 'p2' && typeof onsiteGroups === 'function') ({ G, placed } = onsiteGroups(pid, groups));   /* Ben 29.11: by category */
   const cats = G.map((g, gi) => {
     const items = placed[gi];
     const gDone = items.filter(x => isDone(x.id)).length;
@@ -138,6 +139,7 @@ function renderPhase(pid){
       <label class="switch"><input type="checkbox" data-only-open><span class="track"><span class="knob"></span></span>רק משימות פתוחות</label>
       <span class="rhint"><svg viewBox="0 0 12 18" aria-hidden="true"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg>גוררים את הידית כדי להזיז משימה, גם לנושא או לשבוע אחר</span><span class="finfo" data-finfo></span>
     </div>
+    ${pid === 'p2' && typeof onsiteBar === 'function' ? onsiteBar(G, placed) : ""}
     <div class="cats">${cats}</div>`;
 }
 
@@ -180,6 +182,7 @@ function applyFilter(host){
     const rows = [...cat.querySelectorAll(".task")], any = rows.some(r => !r.classList.contains("hide"));
     cat.style.display = any || (!rows.length && !q) ? "" : "none";   /* an empty meeting box stays visible so tasks can be added to it */
   });
+  host.classList.toggle("oc-q", !!q); if (host.id === "view-p2" && typeof ocApply === "function") ocApply();
   const info = host.querySelector("[data-finfo]");
   if (info) info.textContent = `${shown} מוצגות`;
 }
@@ -218,6 +221,7 @@ function refreshAll(){
         if (c) c.textContent = `${done}/${boxes.length}`;
         cat.classList.toggle("done", done === boxes.length && boxes.length > 0);
       });
+      if (p.id === 'p2' && typeof ocCounts === 'function') ocCounts();
     }
   });
 }
