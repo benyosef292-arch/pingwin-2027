@@ -11,7 +11,15 @@
 #view-p2:not(.oc-q) .cats{grid-template-columns:minmax(0,1fr)}
 /* side menu: the categories open under "שבוע ההכנה באתר" while it is the open tab */
 .oc-nav{display:none;flex-direction:column;gap:2px;margin:2px 0 6px;padding-inline-start:30px}
-#boardTabs .tab[data-view="p2"][aria-selected="true"]+.oc-nav{display:flex}
+.oc-nav.open{display:flex}
+/* the arrow sits on the tab row, at its far end; the count pill moves in to make room */
+#boardTabs .tab[data-view="p2"]{padding-inline-end:24px!important;gap:6px}
+#boardTabs .tab[data-view="p2"] .pill{padding:1px 6px}
+.oc-tg{all:unset;box-sizing:border-box;position:relative;z-index:1;align-self:flex-end;display:grid;place-items:center;width:22px;height:30px;margin:-38px 0 6px 0;border-radius:6px;color:var(--m-muted,var(--muted));cursor:pointer}
+.oc-tg svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.oc-tg[aria-expanded="false"] svg{transform:rotate(90deg)}
+.oc-tg:hover{background:var(--tint2);color:var(--run-blue)}
+.oc-tg:focus-visible{outline:2px solid var(--run-blue);outline-offset:-2px}
 .oc-sn{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;min-height:34px;padding:4px 12px;border-radius:6px;font-size:13.5px;color:var(--m-muted,var(--muted));cursor:pointer;border-inline-start:2px solid var(--hair)}
 .oc-sn span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .oc-sn small{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -19,4 +27,5 @@
 .oc-sn[aria-current="true"]{color:var(--run-blue);font-weight:700;border-inline-start-color:var(--run-blue);background:var(--tint)}
 .oc-sn:focus-visible{outline:2px solid var(--run-blue);outline-offset:-2px}
 @media (min-width:1024px){#view-p2 .oc-bar{display:none}}
-@media (max-width:1023.98px){.oc-sn{min-height:42px;font-size:14.5px}}
+@media (max-width:1023.98px){.oc-sn{min-height:42px;font-size:14.5px}.oc-tg{width:34px;height:34px;margin:-42px 6px 8px 6px}}
+@media (prefers-reduced-motion:reduce){.oc-tg svg{transition:none}}
