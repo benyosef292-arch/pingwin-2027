@@ -34,11 +34,19 @@ function ocShow(host, cat){
 }
 function ocApply(){ const host = document.getElementById("view-p2"); if (!host) return;
   const cats = [...host.querySelectorAll(".oc-chip")].map(b => b.dataset.oc); if (cats.length) ocShow(host, ocCur(cats)); ocNav(); }
+function ocSetOpen(on, quiet){ const tg = document.getElementById("ocTg"); if (!tg) return;
+  tg.setAttribute("aria-expanded", String(on)); tg.setAttribute("aria-label", on ? "סגירת הקטגוריות" : "פתיחת הקטגוריות");
+  document.getElementById("ocNav").classList.toggle("open", on); if (!quiet) try { localStorage.setItem(OC_KEY + "-nav", on ? "1" : "0"); } catch(e){} }
 /* Ben 29.11: the categories also open in the side menu, under the tab */
 function ocNav(){
   const tab = document.querySelector('#boardTabs .tab[data-view="p2"]'), host = document.getElementById("view-p2"); if (!tab || !host) return;
   let nav = document.getElementById("ocNav");
-  if (!nav){ nav = document.createElement("div"); nav.id = "ocNav"; nav.className = "oc-nav"; tab.after(nav); }
+  if (!nav){ nav = document.createElement("div"); nav.id = "ocNav"; nav.className = "oc-nav"; tab.after(nav);
+    /* arrow beside the tab opens / closes the list (Ben 29.11), remembered per viewer */
+    const tg = document.createElement("button"); tg.type = "button"; tg.id = "ocTg"; tg.className = "oc-tg";
+    tg.setAttribute("aria-controls", "ocNav"); tg.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    tab.after(tg); tg.addEventListener("click", () => { ocSetOpen(tg.getAttribute("aria-expanded") !== "true"); });
+    let on = true; try { on = localStorage.getItem(OC_KEY + "-nav") !== "0"; } catch(e){} ocSetOpen(on, true); }
   const chips = [...host.querySelectorAll(".oc-chip")];
   const h = chips.map(b => `<button type="button" class="oc-sn" data-oc="${esc(b.dataset.oc)}" aria-current="${b.getAttribute("aria-selected") === "true"}"><span>${esc(catLabel(b.dataset.oc))}</span><small>${esc(b.querySelector("small").textContent)}</small></button>`).join("");
   if (nav.innerHTML !== h) nav.innerHTML = h;
