@@ -10,12 +10,12 @@ body[data-view="overview"],body[data-view="plan"]{--hv:var(--h-lake)}
 body[data-view="p1"],body[data-view="p2"],body[data-view="p3"],body[data-view="wk"]{--hv:var(--h-moss)}
 body[data-view="qs"],body[data-view="sup"]{--hv:var(--h-clay)}
 body[data-view="inv"],body[data-view="sum"]{--hv:var(--h-ochre)}
-body[data-view="contacts"],body[data-view="team"]{--hv:var(--h-heather)}
+body[data-view="hotels"],body[data-view="contacts"],body[data-view="team"]{--hv:var(--h-heather)}
 #boardTabs .tab[data-view="overview"],#boardTabs .tab[data-view="plan"]{--th:var(--h-lake)}
 #boardTabs .tab[data-view="p1"],#boardTabs .tab[data-view="p2"],#boardTabs .tab[data-view="p3"],#boardTabs .tab[data-view="wk"]{--th:var(--h-moss)}
 #boardTabs .tab[data-view="qs"],#boardTabs .tab[data-view="sup"]{--th:var(--h-clay)}
 #boardTabs .tab[data-view="inv"],#boardTabs .tab[data-view="sum"]{--th:var(--h-ochre)}
-#boardTabs .tab[data-view="contacts"],#boardTabs .tab[data-view="team"]{--th:var(--h-heather)}
+#boardTabs .tab[data-view="hotels"],#boardTabs .tab[data-view="contacts"],#boardTabs .tab[data-view="team"]{--th:var(--h-heather)}
 
 /* side menu: icon in the tab's hue, the open tab gets a soft wash of it */
 #boardTabs .tab .ti{color:var(--th)}

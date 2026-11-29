@@ -39,7 +39,6 @@
         const el = document.getElementById(id);
         if (el && el !== document.activeElement && el.value !== items[id]) el.value = items[id];
       });
-      if (name === 'resp') document.querySelectorAll('#view-deck .resp-f').forEach(el => { if (el !== document.activeElement && !(el.id in items) && el.value) el.value = ''; });
       if (name === 'resp' && window.updateResp) window.updateResp();
       if ((name === 'wform' || name === 'sums') && window.wfRefresh) window.wfRefresh();
     }
