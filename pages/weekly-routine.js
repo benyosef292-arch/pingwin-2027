@@ -37,14 +37,14 @@ const EXTRA_SEED = [{id:"vid1",d:4,t:"סרטון דירה בחמ״ל וואלט�
 const MEET = MEET_SEED.map((x,i) => ({...x, o:SEED.length + 1 + i}));
 SEED.forEach(t => { if (DEADLINE_NOTES[t.id] && !t.note) t.note = DEADLINE_NOTES[t.id]; });
 SEED.push(...EXTRA_SEED, ...MEET, ...WA_SEED, ...WA_SEED_LM);
-const fresh = () => ({tasks:JSON.parse(JSON.stringify(SEED)),checks:{},sent:{},conf:{},n:SEED.length,v:1});
+const fresh = () => wkMigrate2911({tasks:JSON.parse(JSON.stringify(SEED)),checks:{},sent:{},conf:{},sub:{},n:SEED.length,v:1});
 const S = () => { const s = tstore(WK_KEY); if (!Array.isArray(s.tasks)) return fresh();
   const addIn = (flag, seed) => { if (s[flag]) return; s[flag] = 1; seed.forEach(w => { if (!s.tasks.some(t => t.id === w.id)) s.tasks.push(JSON.parse(JSON.stringify(w))); }); };
   addIn("waIn", WA_SEED); addIn("waLmIn", WA_SEED_LM); addIn("vidIn", EXTRA_SEED); addIn("meetIn", MEET); /* 14.11.26: La Manoir messages join boards saved before them */
   if (!s.dlIn){ s.dlIn = 1; s.tasks.forEach(t => { if (DEADLINE_NOTES[t.id] && !t.note) t.note = DEADLINE_NOTES[t.id]; }); }
   if (!s.skiIn){ s.skiIn = 1; const k = s.tasks.find(t => t.id === "s8"), it = "לברר סקי פס משפחתי"; /* 18.11.26 (Ben) */
     if (k && !(k.items || []).includes(it)) k.items = [...(k.items || []), it]; }
-  return s; };
+  return wkMigrate2911(s); };
 const put = s => tsave(WK_KEY, s);
 const E = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $ = id => document.getElementById(id);
@@ -53,18 +53,34 @@ const sorted = (s,d,l) => s.tasks.filter(x => x.d === d && (l == null || (x.lane
   if (a.from && b.from) return a.from.localeCompare(b.from) || a.o - b.o;
   if (a.from) return -1; if (b.from) return 1; return a.o - b.o; });
 
+/* open / closed state is per viewer */
+const OPEN_KEY = "penguin-wk-open";
+const openSet = () => { try { return JSON.parse(localStorage.getItem(OPEN_KEY) || "{}") || {}; } catch(e){ return {}; } };
+const fold = (id, head, list) => { const on = !!openSet()[id];
+  return `<button type="button" class="wk-tg" data-tg="${E(id)}" aria-expanded="${on}">${head}<i aria-hidden="true">▾</i></button>${on ? list : ""}`; };
+const isOpen = id => !!openSet()[id];
+function toggleOpen(id, def){ const o = openSet(); o[id] = !(id in o ? o[id] : def); try { localStorage.setItem(OPEN_KEY, JSON.stringify(o)); } catch(e){} }
 function card(s,x){
   const time = x.from ? `<span class="wk-time">${E(x.from)}${x.to ? "–" + E(x.to) : ""}</span>` : (x.note ? `<span class="wk-time none">${E(x.note)}</span>` : "");
   const who = x.who ? `<span class="wk-who" style="color:${WHO[x.who] || "inherit"}">${E(x.who)}</span>` : "";
   let body = "";
   if (x.k === "recap"){
     const its = x.items.length ? x.items : [x.t]; let sent = 0, conf = 0, need = 0, h = "";
-    its.forEach(it => { const ck = x.id + "|" + it, st = s.sent[ck] || 0, c = !!s.conf[ck];
+    its.forEach(it => { const ck = x.id + "|" + it, st = s.sent[ck] || 0, c = !!s.conf[ck], nt = WK_RECAP_NOTES[ck];
       if (st !== 2){ need++; if (st === 1) sent++; if (c) conf++; }
       const lbl = st === 1 ? "נשלח" : st === 2 ? "אין לקוחות השבוע" : "לא נשלח";
-      h += `<div class="wk-rr ${st === 2 ? "nocl" : ""}"><button type="button" class="wk-sb s${st}" data-sent="${E(ck)}" aria-label="${E(it)}: ${lbl}" title="${lbl}">${st === 1 ? "✓" : st === 2 ? "✕" : ""}</button><input type="checkbox" class="wk-cf" data-conf="${E(ck)}" ${c ? "checked" : ""} ${st === 2 ? "disabled" : ""} aria-label="${E(it)}: הספק אישר"><span class="nm">${E(it)}</span></div>`; });
-    body = `<span class="wk-prog ${need && conf === need ? "full" : ""}">נשלח ${sent}/${need} · אושר ${conf}/${need}</span><div class="wk-x"><div class="wk-rh"><span>נשלח</span><span>אושר</span><span></span></div>${h}</div>`;
-  } else if (x.items.length) body = `<div class="wk-items">${x.items.map(E).join(" · ")}</div>`;
+      const nm = `<span class="nm">${E(it)}${nt ? `<small>${E(nt)}</small>` : ""}</span>`;
+      /* Ben 29.11: sent + confirmed = one big green tick, not relevant = one big X */
+      if (st === 1 && c) h += `<div class="wk-rr big"><button type="button" class="wk-big ok" data-unconf="${E(ck)}" aria-label="${E(it)}: נשלח ואושר" title="נשלח ואושר">✓</button>${nm}</div>`;
+      else if (st === 2) h += `<div class="wk-rr big nocl"><button type="button" class="wk-big no" data-sent="${E(ck)}" aria-label="${E(it)}: לא רלוונטי השבוע" title="לא רלוונטי השבוע">✕</button>${nm}</div>`;
+      else h += `<div class="wk-rr"><button type="button" class="wk-sb s${st}" data-sent="${E(ck)}" aria-label="${E(it)}: ${lbl}" title="${lbl}">${st === 1 ? "✓" : ""}</button><input type="checkbox" class="wk-cf" data-conf="${E(ck)}" ${c ? "checked" : ""} aria-label="${E(it)}: הספק אישר">${nm}</div>`; });
+    const prog = `נשלח ${sent}/${need} · אושר ${conf}/${need}`, list = `<div class="wk-x"><div class="wk-rh"><span>נשלח</span><span>אושר</span><span></span></div>${h}</div>`;
+    body = its.length > 2 ? fold(x.id, `<span class="wk-prog ${need && conf === need ? "full" : ""}">${prog}</span>`, list) : `<span class="wk-prog ${need && conf === need ? "full" : ""}">${prog}</span>${list}`;
+  } else if (x.items.length){   /* sub-items tick one by one; more than 2 fold */
+    const dn = x.items.filter(it => s.sub && s.sub[x.id + "|" + it]).length;
+    const list = `<div class="wk-x wk-subs">${x.items.map(it => { const k = x.id + "|" + it; return `<label class="wk-si"><input type="checkbox" class="wk-dn" data-sub="${E(k)}" ${s.sub && s.sub[k] ? "checked" : ""}><span>${E(it)}</span></label>`; }).join("")}</div>`;
+    body = x.items.length > 2 ? fold(x.id, `<span class="wk-prog ${dn === x.items.length ? "full" : ""}">${dn}/${x.items.length}</span>`, list) : list;
+  }
   if (isWa(x) && !x.msg) body += `<span class="wk-time none">אין נוסח עדיין</span>`;
   if (x.msg || (isWa(x) && PG_EDIT)) body += `<div class="wk-msg"><button type="button" class="wk-mb" data-msgv="${x.id}">נוסח</button><button type="button" class="wk-mb" data-msgc="${x.id}">העתקה</button></div>`;
   const dn = x.k !== "recap" && !!s.checks[x.id];
@@ -80,9 +96,10 @@ function renderWk(){
   paintDayBar(today, +g.dataset.show);
   LANES.forEach(L => {
     const all = s.tasks.filter(x => (x.lane || "tech") === L.id && x.k !== "recap"), dn = all.filter(x => s.checks[x.id]).length;
-    h += `<div class="wk-lane">${L.n}<small>${all.length ? dn + "/" + all.length : ""}</small></div>`;
+    const wa = L.id === "wa" || L.id === "walm", shut = wa && !isOpen("lane:" + L.id);   /* Ben 29.11: messages fold */
+    h += `<div class="wk-lane">${wa ? `<button type="button" class="wk-tg wk-lt" data-tg="lane:${L.id}" aria-expanded="${!shut}">${L.n}<i aria-hidden="true">▾</i></button>` : L.n}<small>${all.length ? dn + "/" + all.length : ""}</small></div>`;
     DAYS.forEach((n,d) => { const ts = sorted(s,d,L.id);
-      h += `<div class="wk-cell" data-day="${d}" data-lane="${L.id}">${ts.length ? ts.map(x => card(s,x)).join("") : '<div class="wk-empty">—</div>'}</div>`; });
+      h += `<div class="wk-cell ${shut ? "shut" : ""}" data-day="${d}" data-lane="${L.id}">${!ts.length ? '<div class="wk-empty">—</div>' : shut ? `<div class="wk-empty">${ts.filter(x => s.checks[x.id]).length}/${ts.length} נשלחו</div>` : ts.map(x => card(s,x)).join("")}</div>`; });
   });
   g.innerHTML = h;
 }
@@ -100,9 +117,14 @@ const grid = $("wkGrid");
 grid.addEventListener("change", e => { const t = e.target, s = S();
   if (t.dataset.conf){ if (t.checked) s.conf[t.dataset.conf] = 1; else delete s.conf[t.dataset.conf]; }
   else if (t.dataset.done){ if (t.checked) s.checks[t.dataset.done] = 1; else delete s.checks[t.dataset.done]; }
+  else if (t.dataset.sub){ s.sub = s.sub || {}; if (t.checked) s.sub[t.dataset.sub] = 1; else delete s.sub[t.dataset.sub]; }
   else return;
   put(s); renderWk(); });
 grid.addEventListener("click", e => {
+  const tg = e.target.closest("[data-tg]");
+  if (tg){ toggleOpen(tg.dataset.tg, false); renderWk(); const nb = grid.querySelector(`[data-tg="${CSS.escape(tg.dataset.tg)}"]`); if (nb) nb.focus(); return; }
+  const uc = e.target.closest("[data-unconf]");
+  if (uc){ const s = S(); delete s.conf[uc.dataset.unconf]; put(s); renderWk(); return; }
   const b = e.target.closest("[data-sent]");
   if (b){ const s = S(), k = b.dataset.sent, n = ((s.sent[k] || 0) + 1) % 3;
     if (n) s.sent[k] = n; else delete s.sent[k]; if (n === 2) delete s.conf[k];

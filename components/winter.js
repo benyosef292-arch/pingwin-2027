@@ -49,6 +49,7 @@
       host.querySelectorAll('.cat').forEach(c => c.style.display = '');
       const cb = host.querySelector('[data-only-open]'); if (cb && cb.checked && row.querySelector('input:checked')) cb.checked = false;
       const mn = host.querySelector('[data-only-mine]'); if (mn) mn.checked = false;
+      if (typeof ocPick === 'function') ocPick(row);
       row.scrollIntoView({ block: 'center' });
       row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash');
     }, 80);

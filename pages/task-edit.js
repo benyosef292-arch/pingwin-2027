@@ -29,7 +29,7 @@ document.addEventListener('click', async e => {
     if (!PG_EDIT) return;
     const box = t.closest('.cat-add'), ph = phaseKeyOf(box);
     let cat = t.closest('.cat').dataset.cat, meet = null;
-    if (cat.startsWith('m:')) { meet = cat.slice(2); cat = 'הכנה לעונה'; }
+    if (cat.startsWith('m:')) { meet = cat.slice(2); cat = 'הכנה לעונה'; } else if (cat.startsWith('c:')) cat = cat.slice(2);
     const name = box.querySelector('.af-t').value.trim().replace(/\s+/g, ' '), det = box.querySelector('.af-d').value.trim();
     if (!name) { box.querySelector('.af-t').focus(); return; }
     const g = (DATA[ph] || []).find(g => g.cat === cat);
@@ -46,7 +46,7 @@ document.addEventListener('click', async e => {
     const row = del.closest('.task'), cat = row.closest('.cat').dataset.cat, ph = phaseKeyOf(row), name = row.dataset.t;
     if (!(await askConfirm('למחוק את המשימה "' + name + '"?'))) return;
     const c = tstore(CUSTOM_KEY);
-    Object.keys(c).forEach(k => { if (c[k] && c[k].ph === ph && (cat.startsWith('m:') || c[k].cat === cat) && c[k].t === name) delete c[k]; });
+    Object.keys(c).forEach(k => { if (c[k] && c[k].ph === ph && (cat.startsWith('m:') || cat.startsWith('c:') || c[k].cat === cat) && c[k].t === name) delete c[k]; });
     tsave(CUSTOM_KEY, c); rebuildBoard(); toast('המשימה נמחקה');
   }
 });

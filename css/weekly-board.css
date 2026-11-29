@@ -74,3 +74,19 @@ body.pg-owner .wk-c{cursor:grab}
 .wk-days button{font:inherit;cursor:pointer;border-radius:6px;min-height:36px;border:1px solid var(--hair);background:var(--panel);color:var(--slate);min-width:52px}
 .wk-days button[aria-pressed="true"]{background:var(--slate);color:#fff;border-color:var(--slate);font-weight:600}
 .wk-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+/* Ben 29.11.26: big tick / big X, sub-item ticks, folding */
+.wk-rr.big{grid-template-columns:48px minmax(0,1fr)}
+.wk-big{width:46px;height:26px;padding:0;border:0;border-radius:6px;color:#fff;font-size:18px;font-weight:800;line-height:1;display:grid;place-items:center;cursor:pointer}
+.wk-big.ok{background:var(--run-green)}
+.wk-big.no{background:var(--run-red)}
+.wk-rr .nm small{display:block;font-size:11px;color:var(--muted);line-height:1.35}
+.wk-subs{display:flex;flex-direction:column;gap:3px;margin-top:4px}
+.wk-si{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;line-height:1.4;cursor:pointer}
+.wk-si .wk-dn{width:16px;height:16px;flex:none;margin-top:1px}
+.wk-si input:checked+span{text-decoration:line-through;color:var(--muted)}
+.wk-tg{all:unset;display:inline-flex;align-items:center;gap:6px;cursor:pointer;border-radius:4px}
+.wk-tg i{font-style:normal;font-size:11px;color:var(--muted);transition:transform .15s}
+.wk-tg[aria-expanded="false"] i{transform:rotate(90deg)}
+.wk-tg:focus-visible{outline:2px solid var(--run-blue);outline-offset:2px}
+.wk-lt{font-weight:700;font-size:13px;color:var(--slate)}
+.wk-cell.shut{min-height:0}

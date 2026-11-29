@@ -1,0 +1,11 @@
+/* שבוע ההכנה באתר (pages/onsite-cats.js): category buttons, one category shown at a time. */
+.oc-bar{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
+.oc-chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px;border-radius:999px;
+  border:1px solid var(--m-line);background:var(--m-glass);color:var(--m-ink);font:600 14px/1 var(--fb, inherit);cursor:pointer;transition:background .15s}
+.oc-chip:hover{background:var(--m-soft)}
+.oc-chip small{font-size:12px;font-weight:600;color:var(--m-muted);font-variant-numeric:tabular-nums}
+.oc-chip[aria-selected="true"]{background:var(--run-blue);border-color:var(--run-blue);color:#fff}
+.oc-chip[aria-selected="true"] small{color:#fff;opacity:.85}
+.oc-chip:focus-visible{outline:2px solid var(--run-blue);outline-offset:2px}
+#view-p2:not(.oc-q) .cat.off{display:none !important}
+#view-p2:not(.oc-q) .cats{grid-template-columns:minmax(0,1fr)}
