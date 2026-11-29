@@ -9,3 +9,14 @@
 .oc-chip:focus-visible{outline:2px solid var(--run-blue);outline-offset:2px}
 #view-p2:not(.oc-q) .cat.off{display:none !important}
 #view-p2:not(.oc-q) .cats{grid-template-columns:minmax(0,1fr)}
+/* side menu: the categories open under "שבוע ההכנה באתר" while it is the open tab */
+.oc-nav{display:none;flex-direction:column;gap:2px;margin:2px 0 6px;padding-inline-start:30px}
+#boardTabs .tab[data-view="p2"][aria-selected="true"]+.oc-nav{display:flex}
+.oc-sn{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;min-height:34px;padding:4px 12px;border-radius:6px;font-size:13.5px;color:var(--m-muted,var(--muted));cursor:pointer;border-inline-start:2px solid var(--hair)}
+.oc-sn span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oc-sn small{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.oc-sn:hover{background:var(--tint2)}
+.oc-sn[aria-current="true"]{color:var(--run-blue);font-weight:700;border-inline-start-color:var(--run-blue);background:var(--tint)}
+.oc-sn:focus-visible{outline:2px solid var(--run-blue);outline-offset:-2px}
+@media (min-width:1024px){#view-p2 .oc-bar{display:none}}
+@media (max-width:1023.98px){.oc-sn{min-height:42px;font-size:14.5px}}

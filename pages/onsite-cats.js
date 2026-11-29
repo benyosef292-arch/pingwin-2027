@@ -33,7 +33,16 @@ function ocShow(host, cat){
   host.querySelectorAll(".cat").forEach(s => s.classList.toggle("off", s.dataset.cat !== cat));
 }
 function ocApply(){ const host = document.getElementById("view-p2"); if (!host) return;
-  const cats = [...host.querySelectorAll(".oc-chip")].map(b => b.dataset.oc); if (cats.length) ocShow(host, ocCur(cats)); }
+  const cats = [...host.querySelectorAll(".oc-chip")].map(b => b.dataset.oc); if (cats.length) ocShow(host, ocCur(cats)); ocNav(); }
+/* Ben 29.11: the categories also open in the side menu, under the tab */
+function ocNav(){
+  const tab = document.querySelector('#boardTabs .tab[data-view="p2"]'), host = document.getElementById("view-p2"); if (!tab || !host) return;
+  let nav = document.getElementById("ocNav");
+  if (!nav){ nav = document.createElement("div"); nav.id = "ocNav"; nav.className = "oc-nav"; tab.after(nav); }
+  const chips = [...host.querySelectorAll(".oc-chip")];
+  const h = chips.map(b => `<button type="button" class="oc-sn" data-oc="${esc(b.dataset.oc)}" aria-current="${b.getAttribute("aria-selected") === "true"}"><span>${esc(catLabel(b.dataset.oc))}</span><small>${esc(b.querySelector("small").textContent)}</small></button>`).join("");
+  if (nav.innerHTML !== h) nav.innerHTML = h;
+}
 /* counts on the buttons follow the ticks */
 function ocCounts(){ const host = document.getElementById("view-p2"); if (!host) return;
   host.querySelectorAll(".cat").forEach(s => { const el = host.querySelector(`[data-occ="${CSS.escape(s.dataset.cat)}"]`), b = [...s.querySelectorAll("input[data-id]")];
@@ -41,10 +50,12 @@ function ocCounts(){ const host = document.getElementById("view-p2"); if (!host)
   ocApply(); }
 /* jump to a task's category (search results, links to a task) */
 function ocPick(row){ const s = row && row.closest("#view-p2 .cat"); if (!s) return;
-  try { localStorage.setItem(OC_KEY, s.dataset.cat); } catch(e){} ocShow(s.closest(".view"), s.dataset.cat); }
+  try { localStorage.setItem(OC_KEY, s.dataset.cat); } catch(e){} ocShow(s.closest(".view"), s.dataset.cat); ocNav(); }
 document.addEventListener("click", e => {
-  const b = e.target.closest && e.target.closest(".oc-chip"); if (!b) return;
+  const b = e.target.closest && e.target.closest(".oc-chip, .oc-sn"); if (!b) return;
   try { localStorage.setItem(OC_KEY, b.dataset.oc); } catch(e){}
-  const host = b.closest(".view"); ocShow(host, b.dataset.oc);
+  const host = document.getElementById("view-p2");
+  if (b.classList.contains("oc-sn")) go("p2");
+  ocShow(host, b.dataset.oc); ocNav();
   const q = host.querySelector("[data-search-input]"); if (q && q.value) { q.value = ""; applyFilter(host); }
 });
