@@ -1,4 +1,4 @@
-/* Deck: person colors, role names, day-schedule slide. */
+/* Roles: person colors and who owns which responsibility area (overview + split tab). */
 /* PERSON COLORS in split tab */
 (function(){
   const paint = () => {
@@ -97,16 +97,14 @@
     const h = box.previousElementSibling && box.previousElementSibling.classList.contains('sec-h') ? box.previousElementSibling : null;
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'rf-edit'; btn.hidden = true; btn.textContent = 'עריכה';
     if (h) h.appendChild(btn);
-    const sync = () => { const own = typeof PG_OWNER !== 'undefined' && PG_OWNER; btn.hidden = !own; if (!own && editing){ editing = false; full(); }
-      /* the old table in presentation mode follows the same rule */
-      document.querySelectorAll('#view-deck select.rw, #view-deck .resp-f').forEach(el => { el.disabled = !own; el.title = own ? '' : 'רק בן יכול לשנות'; }); };
+    const sync = () => { const own = typeof PG_OWNER !== 'undefined' && PG_OWNER; btn.hidden = !own; if (!own && editing){ editing = false; full(); } };
     new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['class'] }); sync();
     btn.addEventListener('click', () => { editing = !editing; btn.textContent = editing ? 'סיום' : 'עריכה'; btn.setAttribute('aria-pressed', String(editing)); full(); });
     const save = (k, v) => { if (!(typeof PG_OWNER !== 'undefined' && PG_OWNER)) return; const o = tstore(TKEY.resp); if (v === null) delete o[k]; else o[k] = v; tsave(TKEY.resp, o); };
     box.addEventListener('change', e => { const t = e.target, id = t.dataset.id; if (!id) return;
-      if (t.classList.contains('rf-w')) { save('rw-' + id, t.value); const sel = document.getElementById('rw-' + id); if (sel) sel.value = t.value; }
+      if (t.classList.contains('rf-w')) save('rw-' + id, t.value);
       else if (t.classList.contains('rf-n')) { const v = t.value.trim(); if (!v && /^c/.test(id)) return; save('rn-' + id, v); }
-      else if (t.classList.contains('rf-d')) { save('rd-' + id, t.value.trim()); const f = document.getElementById('rd-' + id); if (f) f.value = t.value.trim(); }
+      else if (t.classList.contains('rf-d')) save('rd-' + id, t.value.trim());
       else return;
       if (window.updateResp) window.updateResp(); else paint(); });
     box.addEventListener('focusout', () => setTimeout(() => { if (pend && !box.contains(document.activeElement)) paint(); }, 60));
@@ -117,7 +115,7 @@
       const x = e.target.closest('.rf-x'); if (!x) return;
       const id = x.dataset.id;
       if (x.dataset.custom) { const n = box.querySelector(`.rf-n[data-id="${id}"]`); if (!(await (typeof askConfirm === 'function' ? askConfirm(`למחוק את התחום "${n ? n.value : ''}"?`) : Promise.resolve(confirm('למחוק?'))))) return; save('rn-' + id, ''); save('rw-' + id, ''); save('rd-' + id, ''); }
-      else { save('rw-' + id, ''); const sel = document.getElementById('rw-' + id); if (sel) sel.value = ''; }
+      else save('rw-' + id, '');
       if (window.updateResp) window.updateResp(); else paint();
     });
   })();
@@ -132,27 +130,8 @@
     full();
     if (typeof SPLIT_PEOPLE !== 'undefined'){ let ch = false; SPLIT_PEOPLE.forEach(p => { const l = r[p[0]] || []; const t = l.slice(0, 3).join(' · ') + (l.length > 3 ? ' · +' + (l.length - 3) : ''); if (p[1] !== t){ p[1] = t; ch = true; } }); if (ch && typeof splitRender === 'function' && typeof SPLIT_READY !== 'undefined' && SPLIT_READY) splitRender(); }
   }
-  const _u = window.updateResp;
-  if (_u){ window.updateResp = function(){ _u.apply(this, arguments); paint(); }; }
-  document.addEventListener('change', e => { if (e.target && e.target.classList && e.target.classList.contains('rw')) setTimeout(paint, 30); });
+  /* data/shared-store.js calls this when the responsibility doc changes */
+  window.updateResp = paint;
   paint();
   window.PenguinRoles = { roles, paint };
-})();
-
-/* DAY SCHEDULE slide: jump buttons + live "now" needle on the meeting day */
-(function(){
-  const sl = document.querySelector('#stage .dayslide'); if (!sl) return;
-  sl.querySelectorAll('.dy-s').forEach((e, i) => e.style.setProperty('--i', i));
-  sl.querySelectorAll('.dy-c').forEach((e, i) => e.style.setProperty('--i', i));
-  sl.addEventListener('click', e => { const b = e.target.closest('.dy-go'); if (b) showSlide(+b.dataset.slide - 1); });
-  const now = document.getElementById('dyNow');
-  function tick(){
-    const d = new Date();
-    if (!(d.getFullYear() === 2026 && d.getMonth() === 9 && d.getDate() === 21)) { now.hidden = true; return; }
-    const m = d.getHours() * 60 + d.getMinutes() - (10 * 60 + 30);
-    if (m < 0 || m > 245) { now.hidden = true; return; }
-    now.hidden = false; now.style.insetInlineStart = (m / 245 * 100) + '%';
-    now.querySelector('b').textContent = 'עכשיו ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-  }
-  tick(); setInterval(tick, 30000);
 })();

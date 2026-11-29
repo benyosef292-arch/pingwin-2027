@@ -135,6 +135,7 @@
     plan: '<path d="M4 6h16M4 12h16M4 18h10"/>', qs: '<circle cx="12" cy="12" r="8"/><path d="M9.8 9.6a2.3 2.3 0 1 1 3.2 2.1c-.7.3-1 .8-1 1.5M12 16.4v.1"/>',
     sum: '<path d="M7 4h10v16H7z"/><path d="M10 9h4M10 13h4"/>', contacts: '<circle cx="12" cy="9" r="3.4"/><path d="M5.5 19c1-3.2 3.6-4.6 6.5-4.6s5.5 1.4 6.5 4.6"/>',
     team: '<path d="M12 4l8 6.5V20H4v-9.5z"/>',
+    hotels: '<path d="M5 20V5h9v15M14 10h5v10M3 20h18M8 8.5h3M8 12h3M8 15.5h3"/>',
     sup: '<path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/>'
   };
   function plates(){
@@ -164,7 +165,7 @@
   document.body.appendChild(qf);
   const qin = qf.querySelector('input'), qlist = qf.querySelector('.qf-list');
   let res = [], sel = 0, lastFocus = null;
-  const TABS = [['overview', 'סקירה'], ['p1', 'לפני היציאה'], ['sched', 'לו״ז'], ['p2', 'שבוע ההכנה באתר'], ['p3', 'ציוד מהארץ'], ['wk', 'עבודה שוטפת'], ['qs', 'שאלות פתוחות'], ['inv', 'מחסן'], ['pc', 'קופה קטנה'], ['sum', 'סיכומים שבועיים'], ['contacts', 'אנשי קשר'], ['team', 'הצוות שלנו']];
+  const TABS = [['overview', 'סקירה'], ['p1', 'לפני היציאה'], ['sched', 'לו״ז'], ['p2', 'שבוע ההכנה באתר'], ['p3', 'ציוד מהארץ'], ['wk', 'עבודה שוטפת'], ['qs', 'שאלות פתוחות'], ['inv', 'מחסן'], ['pc', 'קופה קטנה'], ['sum', 'סיכומים שבועיים'], ['hotels', 'מלונות'], ['contacts', 'אנשי קשר'], ['team', 'הצוות שלנו']];
   const hl = (s, q) => { const i = s.toLowerCase().indexOf(q); return i < 0 ? E(s) : E(s.slice(0, i)) + '<mark>' + E(s.slice(i, i + q.length)) + '</mark>' + E(s.slice(i + q.length)); };
   function contacts(){
     return [...document.querySelectorAll('#ctBody .ct')].map(c => ({ name: (c.querySelector('b, h4, .ct-n')?.textContent || c.textContent).trim().split('\n')[0], text: c.textContent.replace(/\s+/g, ' ').trim(), el: c }));
@@ -223,7 +224,5 @@
 })();
 
 
-let startMode = 'board';
-try { if (localStorage.getItem('penguin-mode') === 'deck') startMode = 'deck'; } catch(e){}
-setMode(startMode);
+setMode('board');
 

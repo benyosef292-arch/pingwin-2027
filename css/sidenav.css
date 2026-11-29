@@ -17,8 +17,8 @@
 #boardTabs .tab[aria-selected="true"] .pill{background:var(--run-blue)!important;color:#fff!important}
 #boardTabs .tab:focus-visible{outline:2px solid var(--run-blue);outline-offset:-2px}
 /* groups: general · task stages · management · people */
-#boardTabs .tab[data-view="p1"],#boardTabs .tab[data-view="qs"],#boardTabs .tab[data-view="contacts"]{margin-top:13px!important}
-#boardTabs .tab[data-view="p1"]::before,#boardTabs .tab[data-view="qs"]::before,#boardTabs .tab[data-view="contacts"]::before{content:"";position:absolute;top:-8px;inset-inline:12px;border-top:1px solid var(--hair)}
+#boardTabs .tab[data-view="p1"],#boardTabs .tab[data-view="qs"],#boardTabs .tab[data-view="hotels"]{margin-top:13px!important}
+#boardTabs .tab[data-view="p1"]::before,#boardTabs .tab[data-view="qs"]::before,#boardTabs .tab[data-view="hotels"]::before{content:"";position:absolute;top:-8px;inset-inline:12px;border-top:1px solid var(--hair)}
 body.deck-mode .sn-bar,body.film-mode .sn-bar,body.deck-mode #boardTabs.tabs,body.film-mode #boardTabs.tabs{display:none!important}
 
 /* desktop: fixed column on the right */

@@ -126,17 +126,7 @@
       qCur = qi;
     }
   }
-  /* answers mirror the deck's team-building fields (same saved data) */
-  const fvs = [...document.querySelectorAll('#f-team-ans textarea[data-src]')];
-  function pullAnswers(){ fvs.forEach(f => { const s = $(f.dataset.src); if (s && f !== document.activeElement && f.value !== s.value) f.value = s.value; }); }
-  fvs.forEach(f => f.addEventListener('input', () => { const s = $(f.dataset.src); if (!s) return; s.value = f.value; s.dispatchEvent(new Event('input', { bubbles: true })); }));
-  $('f-copyVoices').addEventListener('click', () => { const b = $('copyVoices'); if (b) b.click(); });
-  $('f-toVoices').addEventListener('click', () => {
-    setMode('deck');
-    const sl = [...document.querySelectorAll('#stage .sl')].findIndex(s => s.querySelector('#v-ben'));
-    if (sl >= 0) showSlide(sl);
-  });
-  pullAnswers();
+  /* the team answers are saved by pages/roles-table.js (bindFields, doc "voices") */
 
   /* --- loop --- */
   const sT = $('f-team'), sTA = $('f-team-ans'), s1 = $('f-s1'), s2 = $('f-s2'), s3 = $('f-s3'), s4 = $('f-s4'), s5 = $('f-s5'), s6 = $('f-s6');
@@ -148,7 +138,6 @@
     if (inView(s1)) drawLens(prog(s1));
     if (inView(s3)) drawGondola(prog(s3));
     if (inView(sT)) drawTeam(prog(sT));
-    if (inView(sTA)) pullAnswers();
     if (inView(s6)){
       const r = s6.getBoundingClientRect();
       $('f-picImg').style.transform = `translateY(${(clamp((innerHeight - r.top) / (innerHeight + r.height)) * 12 - 6).toFixed(2)}%)`;

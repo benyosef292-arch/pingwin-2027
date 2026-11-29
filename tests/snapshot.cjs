@@ -2,7 +2,7 @@
 /* Characterization harness for index.html.
  *
  * Opens the site offline (the Google Sheet is replaced by a fixed answer), freezes the
- * clock, and for every tab and every deck slide x theme x screen size records:
+ * clock, and for every tab x theme x screen size records:
  *   - the visible text                         -> <out>/<name>.txt
  *   - every element's computed style (hashed)  -> <out>/<name>.css.txt
  *   - a screenshot (for people; not a gate)    -> <out>/<name>.png
@@ -22,7 +22,7 @@ const OUT = path.resolve(process.argv[2] || 'snap');
 const TEAM = process.argv.includes('--team');
 const FULL = process.argv.includes('--full');
 const NOW = new Date('2026-11-05T09:00:00+02:00');
-const TABS = ['overview', 'plan', 'p1', 'p2', 'p3', 'wk', 'qs', 'inv', 'sum', 'contacts', 'team'];
+const TABS = ['overview', 'plan', 'p1', 'p2', 'p3', 'wk', 'qs', 'inv', 'sum', 'hotels', 'contacts', 'team'];
 const SIZES = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
 const THEMES = ['dark', 'light'];
 
@@ -40,7 +40,7 @@ function styleDump(full) {
      shift every element after it; drawn elements are compared strictly in document order */
   const where = el => { const p = []; for (let e = el; e && e.nodeType === 1; e = e.parentElement) p.unshift(e.tagName.toLowerCase()); return p.join('/'); };
   const out = [];
-  /* only what is drawn now: hidden tabs and slides are recorded when they are open */
+  /* only what is drawn now: hidden tabs are recorded when they are open */
   for (const el of document.querySelectorAll('body *')) {
     if (el.closest('script,style') || !el.getClientRects().length) continue;
     const s = flat(getComputedStyle(el)) + '|' + flat(getComputedStyle(el, '::before')) + '|' + flat(getComputedStyle(el, '::after'));
@@ -110,15 +110,6 @@ async function main() {
         const name = `${sizeName}-${theme}-${tab}`;
         await record(page, name);
       }
-      /* the deck ("מצגת" button): every slide */
-      await page.evaluate(() => document.querySelector('.mode-btn[data-mode="deck"]').click());
-      const slides = await page.evaluate(() => document.querySelectorAll('#ddots .ddot').length);
-      for (let k = 0; k < slides; k++) {
-        await page.evaluate(i => document.querySelectorAll('#ddots .ddot')[i].click(), k);
-        await page.clock.runFor(1500);
-        await record(page, `${sizeName}-${theme}-deck${String(k + 1).padStart(2, '0')}`);
-      }
-      await page.evaluate(() => document.querySelector('.mode-btn[data-mode="board"]').click());
       await ctx.close();
     }
   }));
