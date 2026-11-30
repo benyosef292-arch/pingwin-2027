@@ -26,12 +26,18 @@
     const ord = { us: 0, none: 1, out: 2 };
     const card = (p, rows) => `<div class="mx-card" style="--pc:${PC[p] || '#5F7280'}"><h3>${E(p)}</h3><ul>${rows.sort((a, b) => ord[a.match(/class="(\w+)"/)[1]] - ord[b.match(/class="(\w+)"/)[1]]).join('')}</ul></div>`;
     const msg = it => `<li class="msg"><b>${E(it.who || '')}${it.subj ? ' · ' + E(it.subj) : ''}</b><small>${E(dm(it.d))}${it.what ? ' · ' + E(it.what) : ''}</small></li>`;
+    const us = (M.us || []).length ? `<div class="mx-card alert"><h3>ממתין לתשובה שלנו</h3><ul>${M.us.map(msg).join('')}</ul></div>` : '';
+    const nw = (M.new || []).length ? `<div class="mx-card"><h3>חדש בתיבה</h3><ul>${M.new.map(msg).join('')}</ul></div>` : '';
+    /* new layout: the status table (components/mail-table.js), then the two message cards */
+    if (Array.isArray(M.tbl) && typeof window.mailTable === 'function') {
+      box.innerHTML = window.mailTable(M) + (us || nw ? `<div class="mx-grid mt-more">${us}${nw}</div>` : ''); box.hidden = false; return;
+    }
     const at = M.at ? new Date(M.at) : null;
     let html = `<div class="mx-h"><h2>סיכום בוקר מהמייל</h2><small>${at ? 'עודכן ' + at.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' }) + ' ' + at.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }) : ''}</small></div><div class="mx-grid">`;
-    if ((M.us || []).length) html += `<div class="mx-card alert"><h3>ממתין לתשובה שלנו</h3><ul>${M.us.map(msg).join('')}</ul></div>`;
+    html += us;
     PEOPLE.forEach(p => { if (by[p].length) html += card(p, by[p]); });
     if (by['ללא אחראי'].length) html += card('ללא אחראי', by['ללא אחראי']);
-    if ((M.new || []).length) html += `<div class="mx-card"><h3>חדש בתיבה</h3><ul>${M.new.map(msg).join('')}</ul></div>`;
+    html += nw;
     box.innerHTML = html + '</div>'; box.hidden = false;
   }
   window.renderMailBox = render;
