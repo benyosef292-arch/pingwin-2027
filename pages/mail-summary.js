@@ -29,25 +29,36 @@
   }
   const msgRow = it => `<li><div class="ms-line"><b>${E(it.who)}</b><small>${E(dm(it.d))}</small></div><p>${E(it.what || it.subj)}</p></li>`;
 
+  /* the same sections as plain text, for the "שלח בוואטצאפ" button (opens WhatsApp with the text ready; the user picks the chat) */
+  function waText(at, urgent, us, wait, done, fresh){
+    const L = [`*סיכום מייל ${at ? at.getDate() + '.' + (at.getMonth() + 1) : ''}*`];
+    if (urgent.length) L.push('', '🔴 *ביטולים ושינויים בהזמנות*', ...urgent.map(u => `• ${u.ref ? u.ref + ' ' : ''}${u.name || u.who}${(u.todo || []).length ? ': ' + u.todo.join(', ') : ''}`));
+    L.push('', '❌ *ממתין לנו*', ...(us.length ? us.map(u => `• ${u.who}: ${u.what || u.subj} (${dm(u.d)})`) : ['אין']));
+    if (wait.length) L.push('', '🟡 *ממתין לספק*', ...wait.map(w => '• ' + w.tx));
+    if (done.length) L.push('', '✅ *סגור:* ' + done.join(', '));
+    if (fresh.length) L.push('', '🆕 *חדש*', ...fresh.map(f => `• ${f.who}: ${f.what || f.subj}`));
+    return L.join('\n');
+  }
+
   function render(){
     const box = document.getElementById('mailBox'), M = window.MAIL; if (!box || !M) return;
     let st0 = {}; try { st0 = tstore(SUP_KEY) || {}; } catch(e){}
-    const { urgent, us, fresh } = split(M), wait = [], done = [], none = [];
+    const { urgent, us, fresh } = split(M), wait = [], done = [], none = [], doneTx = [];
     SUPS.flatMap(g => g[1]).forEach(s => {
       const x = supEff(s, st0[s.id] || {}), m = supMail(s) || {};
       if (m.turn === 'us') { if (us.some(u => u.sup) && !us.some(u => u.sup === s.id)) us.push({ who: s.n, d: m.in, what: 'ענו · ' + (m.subj || '') }); return; }
-      if (m.meet || x.st === 'meet') { done.push(`${E(s.n)} · 📅 ${E(m.meet || x.when || '')}`); return; }
-      if (x.st === 'done' || (m.in && m.out && m.in >= m.out)) { done.push(E(s.n)); return; }
+      if (m.meet || x.st === 'meet') { done.push(`${E(s.n)} · 📅 ${E(m.meet || x.when || '')}`); doneTx.push(s.n); return; }
+      if (x.st === 'done' || (m.in && m.out && m.in >= m.out)) { done.push(E(s.n)); doneTx.push(s.n); return; }
       if (m.out || x.st === 'sent') {
         const n = days(m.out), late = n >= 3;
-        wait.push({ late, n, html: `<li class="${late ? 'late' : ''}"><div class="ms-line"><b>${E(s.n)}</b>${who(x.who)}<small>${m.out ? 'נשלח ' + dm(m.out) : 'נשלח'}${late ? ` · ${n} ימים בלי תשובה` : ''}</small></div>${m.subj ? `<p>${E(m.subj)}</p>` : ''}</li>` });
+        wait.push({ late, n, tx: `${s.n}: ${m.out ? 'נשלח ' + dm(m.out) : 'נשלח'}${n ? `, ${n} ימים בלי תשובה` : ''}`, html: `<li class="${late ? 'late' : ''}"><div class="ms-line"><b>${E(s.n)}</b>${who(x.who)}<small>${m.out ? 'נשלח ' + dm(m.out) : 'נשלח'}${late ? ` · ${n} ימים בלי תשובה` : ''}</small></div>${m.subj ? `<p>${E(m.subj)}</p>` : ''}</li>` });
         return;
       }
       none.push(E(s.n) + (s.late ? ' (אחרי חנוכה)' : s.wa ? ' (וואטצאפ)' : ''));
     });
     wait.sort((a, b) => b.n - a.n);
     const at = M.at ? new Date(M.at) : null;
-    let html = `<div class="mx-h"><h2>סיכום בוקר מהמייל</h2><small>${at ? 'עודכן ' + at.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' }) + ' ' + at.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }) : ''}</small></div><div class="ms">`;
+    let html = `<div class="mx-h"><h2>סיכום בוקר מהמייל</h2><small>${at ? 'עודכן ' + at.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' }) + ' ' + at.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }) : ''}</small><a class="ms-wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(waText(at, urgent, us, wait, doneTx, fresh))}">שלח בוואטצאפ</a></div><div class="ms">`;
     if (urgent.length) html += sec('ms-red', '🔴 ביטולים ושינויים בהזמנות', urgent.length, `<ul>${urgent.map(urgentRow).join('')}</ul>`);
     html += sec('ms-us', '❌ ממתין לנו', us.length, us.length ? `<ul>${us.map(msgRow).join('')}</ul>` : '<p class="ms-empty">אין</p>');
     html += sec('ms-them', '🟡 ממתין לספק', wait.length, wait.length ? `<ul>${wait.map(w => w.html).join('')}</ul>` : '<p class="ms-empty">אין</p>');
