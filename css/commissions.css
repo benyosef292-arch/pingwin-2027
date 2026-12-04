@@ -1,0 +1,23 @@
+/* Commission-suppliers tab (pages/commissions.js): one uniform card per supplier. */
+#view-cm .vhead{background-image:var(--bg3)}
+.cm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:16px;margin-top:16px}
+.cm-card{padding:18px 20px 10px;border-radius:10px;background:var(--m-glass);border:1px solid var(--m-edge);
+  box-shadow:var(--glass-sh);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+.cm-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--m-line)}
+.cm-head h3{margin:0;font-size:19px;font-weight:700;color:var(--m-ink)}
+.cm-head p{margin:2px 0 0;font-size:13px;color:var(--m-muted)}
+.cm-tags{display:flex;gap:6px;margin-inline-start:auto}
+.cm-tags span{font-size:12px;font-weight:600;padding:4px 9px;border-radius:6px}
+.cm-who{background:color-mix(in srgb,var(--pc) 20%,transparent);color:var(--m-ink)}
+.cm-st.ok{background:color-mix(in srgb,var(--run-green) 22%,transparent);color:var(--m-ink)}
+.cm-st.wait{background:color-mix(in srgb,var(--marker) 24%,transparent);color:var(--m-ink)}
+.cm-st.no{background:var(--m-soft);color:var(--m-muted)}
+.cm-rows{margin:0}
+.cm-row{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--m-line)}
+.cm-row:last-child{border-bottom:0}
+.cm-row dt{font-size:13px;font-weight:700;color:var(--m-muted);padding-top:2px}
+.cm-row dd{margin:0;font-size:14.5px;line-height:1.55;color:var(--m-ink)}
+.cm-row ul{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+.cm-none,.cm-msg{color:var(--m-muted)}
+.cm-msg{margin:16px 0 0;font-size:14px}
+@media (max-width:600px){.cm-row{grid-template-columns:84px minmax(0,1fr)}}
