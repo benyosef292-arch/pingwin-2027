@@ -1,0 +1,29 @@
+/* Home-screen mail summary box: sectioned layout (cancellations, waiting on us, waiting on supplier, closed, new), both themes. */
+.ms{--ms-red:#B3261E;--ms-red-ink:#8C1D18;--ms-red-bg:rgba(179,38,30,.10);--ms-ok:#2F6B3E;--ms-ok-bg:rgba(63,125,78,.12);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+html[data-theme="dark"] .ms{--ms-red:#E5675F;--ms-red-ink:#FFB3AD;--ms-red-bg:rgba(229,103,95,.16);--ms-ok:#9FD3AC;--ms-ok-bg:rgba(120,190,140,.14)}
+.ms-sec{background:var(--m-glass,#fff);border:1px solid var(--m-line,#DDE3E8);border-inline-start:5px solid var(--sc,#8A99A6);border-radius:10px;padding:10px 14px;min-width:0;color:var(--m-ink,#1C2C37)}
+.ms-sec h3{display:flex;align-items:center;gap:8px;font-family:var(--fd);font-size:15px;margin:0 0 8px;color:inherit}
+.ms-sec h3 em{font-style:normal;font-size:12px;font-weight:700;color:#fff;background:var(--sc,#5F7280);border-radius:999px;padding:1px 8px}
+.ms-sec ul{list-style:none;margin:0;padding:0;display:grid}
+.ms-sec li{padding:7px 0;border-top:1px solid var(--m-line,#DDE3E8);min-width:0}
+.ms-sec li:first-child{border-top:0;padding-top:0}
+.ms-line{display:flex;align-items:baseline;gap:8px;min-width:0}
+.ms-line b{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.ms-line small{margin-inline-start:auto;white-space:nowrap;font-size:12px;color:var(--m-muted,#4A5B67)}
+.ms-sec li p{margin:2px 0 0;font-size:13px;line-height:1.45;color:var(--m-muted,#4A5B67)}
+.ms-who{font-style:normal;font-size:11px;font-weight:600;color:var(--pc);border:1px solid var(--pc);border-radius:999px;padding:0 7px}
+.ms-red{--sc:var(--ms-red);grid-column:1/-1;background:linear-gradient(var(--ms-red-bg),var(--ms-red-bg)),var(--m-glass,#fff)}
+.ms-red .ms-line b{font-size:15px;color:var(--ms-red-ink)}
+.ms-red li p{color:inherit}
+.ms-todos{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ms-todo{font-size:12px;font-weight:600;color:var(--ms-red-ink);border:1px solid var(--ms-red);border-radius:6px;padding:2px 8px}
+.ms-us{--sc:#D2691E}
+.ms-them{--sc:#C9A227}
+.ms-them li.late small{color:var(--ms-red);font-weight:600}
+.ms-done{--sc:#4E9A62}
+.ms-new{--sc:#5B82A8}
+.ms-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.ms-chips span{font-size:12px;color:var(--ms-ok);background:var(--ms-ok-bg);border-radius:6px;padding:2px 8px}
+.ms-empty{margin:0;font-size:13px;color:var(--m-muted,#4A5B67)}
+.ms-none{grid-column:1/-1;margin:0;font-size:12px;color:var(--m-muted,#4A5B67)}
+@media (max-width:720px){.ms{grid-template-columns:1fr}}

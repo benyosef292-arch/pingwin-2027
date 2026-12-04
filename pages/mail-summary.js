@@ -1,5 +1,5 @@
-/* Daily mail summary (encrypted file, opened with the team key). */
-/* ================= daily mail summary (encrypted file, opened with the team key) ================= */
+/* Home-screen box "סיכום בוקר מהמייל": decrypts mail.enc.json with the team key and shows it in clear sections. */
+/* Sections, top to bottom: 🔴 cancellations/order changes · ❌ waiting on us · 🟡 waiting on the supplier · ✅ closed · 🆕 new */
 (function(){
   const b64 = x => Uint8Array.from(atob(x), c => c.charCodeAt(0));
   async function dec(o, pass){
@@ -8,30 +8,52 @@
     return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(o.iv) }, k, b64(o.ct))));
   }
   const E = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const PEOPLE = ['בן', 'יותם', 'דורון', 'קרן'];
+  const CANCEL = /בוטל|ביטול|מבוטל|cancel|annul/i;
+  const days = d => { const t = Date.parse(d || ''); return isNaN(t) ? 0 : Math.floor((Date.now() - t) / 864e5); };
+  const sec = (cls, title, n, body) => `<section class="ms-sec ${cls}"><h3>${title}${n ? `<em>${n}</em>` : ''}</h3>${body}</section>`;
+  const who = p => p ? `<i class="ms-who" style="--pc:${(window.PERSON_COLORS || {})[p] || '#5F7280'}">${E(p)}</i>` : '';
+
+  /* cancellations: the run's "urgent" list; older files have them only inside "us"/"new", so lift those out */
+  function split(M){
+    const us = (M.us || []).slice(), urgent = (M.urgent || []).slice();
+    if (!M.urgent) for (let i = us.length - 1; i >= 0; i--) if (CANCEL.test(us[i].what + ' ' + us[i].subj)) urgent.unshift(us.splice(i, 1)[0]);
+    const seen = new Set(urgent.concat(us).map(x => x.subj + '|' + x.d));
+    const fresh = (M.new || []).filter(x => !seen.has(x.subj + '|' + x.d));
+    return { urgent, us, fresh };
+  }
+
+  function urgentRow(it){
+    const todo = (it.todo || []).map(t => `<span class="ms-todo">☐ ${E(t)}</span>`).join('');
+    return `<li><div class="ms-line"><b>${it.ref ? E(it.ref) + ' · ' : ''}${E(it.name || it.who)}</b><small>${E(it.who)} · ${E(dm(it.d))}</small></div>`
+      + `<p>${E(it.what)}</p>${todo ? `<div class="ms-todos">${todo}</div>` : ''}</li>`;
+  }
+  const msgRow = it => `<li><div class="ms-line"><b>${E(it.who)}</b><small>${E(dm(it.d))}</small></div><p>${E(it.what || it.subj)}</p></li>`;
+
   function render(){
     const box = document.getElementById('mailBox'), M = window.MAIL; if (!box || !M) return;
-    const PC = window.PERSON_COLORS || {}, by = {}; PEOPLE.concat('ללא אחראי').forEach(p => by[p] = []);
     let st0 = {}; try { st0 = tstore(SUP_KEY) || {}; } catch(e){}
+    const { urgent, us, fresh } = split(M), wait = [], done = [], none = [];
     SUPS.flatMap(g => g[1]).forEach(s => {
       const x = supEff(s, st0[s.id] || {}), m = supMail(s) || {};
-      if (/meet|done/.test(x.st || '')) return;
-      let cls, txt;
-      if (m.turn === 'us') { cls = 'us'; txt = 'ענו ' + dm(m.in) + ' · לענות'; }
-      else if (x.st === 'ans') { cls = 'us'; txt = 'ענו · לקבוע'; }
-      else if (m.out || x.st === 'sent') { cls = 'out'; txt = m.out ? 'נשלח ' + dm(m.out) + ' · מחכים' : 'נשלח · מחכים'; }
-      else { cls = 'none'; txt = s.late ? 'אחרי חנוכה' : s.wa ? 'לשלוח בוואטצאפ' : 'עוד לא נשלח'; }
-      (by[x.who] || by['ללא אחראי']).push(`<li class="${cls}"><b>${E(s.n)}</b><span>${E(txt)}</span></li>`);
+      if (m.turn === 'us') { if (us.some(u => u.sup) && !us.some(u => u.sup === s.id)) us.push({ who: s.n, d: m.in, what: 'ענו · ' + (m.subj || '') }); return; }
+      if (m.meet || x.st === 'meet') { done.push(`${E(s.n)} · 📅 ${E(m.meet || x.when || '')}`); return; }
+      if (x.st === 'done' || (m.in && m.out && m.in >= m.out)) { done.push(E(s.n)); return; }
+      if (m.out || x.st === 'sent') {
+        const n = days(m.out), late = n >= 3;
+        wait.push({ late, n, html: `<li class="${late ? 'late' : ''}"><div class="ms-line"><b>${E(s.n)}</b>${who(x.who)}<small>${m.out ? 'נשלח ' + dm(m.out) : 'נשלח'}${late ? ` · ${n} ימים בלי תשובה` : ''}</small></div>${m.subj ? `<p>${E(m.subj)}</p>` : ''}</li>` });
+        return;
+      }
+      none.push(E(s.n) + (s.late ? ' (אחרי חנוכה)' : s.wa ? ' (וואטצאפ)' : ''));
     });
-    const ord = { us: 0, none: 1, out: 2 };
-    const card = (p, rows) => `<div class="mx-card" style="--pc:${PC[p] || '#5F7280'}"><h3>${E(p)}</h3><ul>${rows.sort((a, b) => ord[a.match(/class="(\w+)"/)[1]] - ord[b.match(/class="(\w+)"/)[1]]).join('')}</ul></div>`;
-    const msg = it => `<li class="msg"><b>${E(it.who || '')}${it.subj ? ' · ' + E(it.subj) : ''}</b><small>${E(dm(it.d))}${it.what ? ' · ' + E(it.what) : ''}</small></li>`;
+    wait.sort((a, b) => b.n - a.n);
     const at = M.at ? new Date(M.at) : null;
-    let html = `<div class="mx-h"><h2>סיכום בוקר מהמייל</h2><small>${at ? 'עודכן ' + at.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' }) + ' ' + at.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }) : ''}</small></div><div class="mx-grid">`;
-    if ((M.us || []).length) html += `<div class="mx-card alert"><h3>ממתין לתשובה שלנו</h3><ul>${M.us.map(msg).join('')}</ul></div>`;
-    PEOPLE.forEach(p => { if (by[p].length) html += card(p, by[p]); });
-    if (by['ללא אחראי'].length) html += card('ללא אחראי', by['ללא אחראי']);
-    if ((M.new || []).length) html += `<div class="mx-card"><h3>חדש בתיבה</h3><ul>${M.new.map(msg).join('')}</ul></div>`;
+    let html = `<div class="mx-h"><h2>סיכום בוקר מהמייל</h2><small>${at ? 'עודכן ' + at.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' }) + ' ' + at.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }) : ''}</small></div><div class="ms">`;
+    if (urgent.length) html += sec('ms-red', '🔴 ביטולים ושינויים בהזמנות', urgent.length, `<ul>${urgent.map(urgentRow).join('')}</ul>`);
+    html += sec('ms-us', '❌ ממתין לנו', us.length, us.length ? `<ul>${us.map(msgRow).join('')}</ul>` : '<p class="ms-empty">אין</p>');
+    html += sec('ms-them', '🟡 ממתין לספק', wait.length, wait.length ? `<ul>${wait.map(w => w.html).join('')}</ul>` : '<p class="ms-empty">אין</p>');
+    if (done.length) html += sec('ms-done', '✅ סגור / ענו', done.length, `<p class="ms-chips">${done.map(d => `<span>${d}</span>`).join('')}</p>`);
+    if (fresh.length) html += sec('ms-new', '🆕 חדש בתיבה', fresh.length, `<ul>${fresh.map(msgRow).join('')}</ul>`);
+    if (none.length) html += `<p class="ms-none">עוד בלי מייל: ${none.join(' · ')}</p>`;
     box.innerHTML = html + '</div>'; box.hidden = false;
   }
   window.renderMailBox = render;
