@@ -17,6 +17,7 @@ function wkMigrate2911(s){
   s.meetIn = 1; s.skiIn = 1; const k8 = s.tasks.find(t => t.id === "s8"); if (k8 && k8.items) k8.items = k8.items.filter(i => i !== "לברר סקי פס משפחתי");
   s.tasks = s.tasks.filter(t => !MEET_SEED.some(m => m.id === t.id));   /* always: the ricco notes live on the ricco lines */
   if (!s.wa10b){ s.wa10b = 1; const w = s.tasks.find(t => t.id === "wa10"), n = WA_SEED.find(t => t.id === "wa10"); if (w && n) w.msg = n.msg; }   /* Ben 29.11: new text for message 10 */
+  if (!s.wa0512){ s.wa0512 = 1; WA_SEED.forEach(n => { const w = s.tasks.find(t => t.id === n.id); if (w){ w.msg = n.msg; w.who = n.who; } }); }   /* 5.12.26: all Valto messages synced to the Drive doc */
   if (s.m2911) return s; s.m2911 = 1; s.sub = s.sub || {};
   const T = id => s.tasks.find(t => t.id === id);
   const ski = T("s8"); if (ski) ski.items = [...(ski.items || []).filter(i => i !== "לברר סקי פס משפחתי"), "בירור סקיפס משפחתי"].filter((v, i, a) => a.indexOf(v) === i);
