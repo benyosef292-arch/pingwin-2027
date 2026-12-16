@@ -2,9 +2,9 @@
 /* ================= warehouse inventory (doc 'inv'): seed from the 15.12.26 count (by bag) + team edits ================= */
 const INV_KEY = "penguin-inv";
 const INV_SITES = ["לה דוז", "מונטגנברה", "פליין / אבוריאז", "לה פלאן", "לז ארק"];
-/* 15.12.26: full warehouse count by Ben, organized by numbered bag (category = bag). Older edits saved before it are ignored. */
+/* 15.12.26: full warehouse count by Ben, organized by numbered bag (category = bag), plus the equipment brought from Israel kept apart. Older edits saved before it are ignored. */
 const INV_COUNT_AT = Date.UTC(2026, 11, 16, 8, 0);
-const INV_CATS = [["שקית לה דוז 1", "שייכת לאתר לה דוז"], ["שקית ציוד 1", ""], ["שקית ציוד 3", ""], ["שק 3 – ורוד כחול", ""], ["שק 4 – קרוע", ""], ["שק 5 – כחול ירוק", ""], ["שק 6 – כחול אדום", ""], ["מחוץ לשקים", ""]];
+const INV_CATS = [["שקית לה דוז 1", "שייכת לאתר לה דוז"], ["שקית ציוד 1", ""], ["שקית ציוד 3", ""], ["שק 3 – ורוד כחול", ""], ["שק 4 – קרוע", ""], ["שק 5 – כחול ירוק", ""], ["שק 6 – כחול אדום", ""], ["מחוץ לשקים", ""], ["ציוד מהארץ", "הובא מהארץ (10.11) · בנפרד מהספירה"]];
 /* row: [name, qty, note, site, k] — k joins rows of the same item across bags for the "to complete" list */
 const INV_SEED = (() => {
   const LD = "לה דוז";
@@ -16,7 +16,8 @@ const INV_SEED = (() => {
     ["שק 4 – קרוע", [["פתקי פורים", 20, "", "", "purim"], ["תעודות קייטנה", 30], ["דגלי פינגווין רגילים", 2, "", "", "flag"], ["באפים", 860]]],
     ["שק 5 – כחול ירוק", [["כיסויי גוגלס", 45], ["תיקי טלפון", 55]]],
     ["שק 6 – כחול אדום", [["כיסויי גוגלס", 319], ["באפים", 110]]],
-    ["מחוץ לשקים", [["מעטפות", 2545, "3 שקיות", "", "env"], ["מזוודות גדולות", 2]]]
+    ["מחוץ לשקים", [["מעטפות", 2545, "3 שקיות", "", "env"], ["מזוודות גדולות", 2]]],
+    ["ציוד מהארץ", [["באפים", 1210], ["מעטפות", 160, "", "", "env"], ["פתקי פורים", 85, "", "", "purim"], ["פתקי יום הולדת", 36, "", "", "bday"], ["פתקי החלמה מהירה", 100, "", "", "heal"], ["פתקי חנוכה", 50, "", "", "hanuka"], ["שלטי WELCOME פינגווין", 6], ["פולדרים קשיחים", 4, "", "", "fold"], ["דגלים קטנים", 4], ["מדבקות פינגווין", 24]]]
   ];
   const o = {}; let i = 0;
   L.forEach(([cat, rows]) => rows.forEach(([n, q, note, site, k]) => { i++; o['b' + String(i).padStart(2, '0')] = { cat, n, q: q === undefined ? '' : String(q), note: note || '', site: site || '', k: k || '', at: i }; }));
