@@ -90,3 +90,4 @@ body.pg-owner .wk-c{cursor:grab}
 .wk-tg:focus-visible{outline:2px solid var(--run-blue);outline-offset:2px}
 .wk-lt{font-weight:700;font-size:13px;color:var(--slate)}
 .wk-cell.shut{min-height:0}
+.wk-colh .wk-dt{font-weight:500;font-size:13px;color:var(--muted);margin-inline-start:4px}

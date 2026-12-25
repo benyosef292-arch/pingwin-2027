@@ -88,11 +88,18 @@ function card(s,x){
   const cls = x.k === "recap" ? "recap" : x.k === "fun" ? "fun" : "";
   return `<div class="wk-c ${cls} ${dn ? "isdone" : ""}" draggable="${PG_OWNER}" ${PG_OWNER ? 'tabindex="0" role="button"' : ""} data-id="${x.id}"><div class="wk-row">${box}<div class="wk-b">${time}<span class="wk-t">${E(x.t)}</span>${body}${who}</div></div></div>`;
 }
+/* 25.12.26 (Ben): the board belongs to a dated week (Sunday to Saturday), saved as s.wk = "YYYY-MM-DD" of its Sunday */
+const ymd = t => t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+const sunOf = t => { const x = new Date(t.getFullYear(), t.getMonth(), t.getDate()); x.setDate(x.getDate() - x.getDay()); return x; };
+const wkStart = s => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s.wk || ""); return m ? new Date(+m[1], m[2] - 1, +m[3]) : sunOf(new Date()); };
+const dayOf = (s, d) => { const x = wkStart(s); x.setDate(x.getDate() + d); return x; };
+const dm = t => t.getDate() + "." + (t.getMonth() + 1);
 function renderWk(){
   const g = $("wkGrid"); if (!g) return;
-  const s = S(), today = new Date().getDay();
-  let h = '<div class="wk-colh wk-corner"></div>' + DAYS.map((n,d) => `<div class="wk-colh ${d === today ? "today" : ""}" data-day="${d}">${n}</div>`).join("");
-  if (g.dataset.show == null) g.dataset.show = String(today);
+  const s = S(), now = new Date(), inWk = ymd(wkStart(s)) === ymd(sunOf(now)), today = inWk ? now.getDay() : -1;
+  const sub = $("wkWeek"); if (sub) sub.textContent = "שבוע " + dm(dayOf(s, 0)) + "–" + dm(dayOf(s, 6));
+  let h = '<div class="wk-colh wk-corner"></div>' + DAYS.map((n,d) => `<div class="wk-colh ${d === today ? "today" : ""}" data-day="${d}">${n} <small class="wk-dt">${dm(dayOf(s, d))}</small></div>`).join("");
+  if (g.dataset.show == null) g.dataset.show = String(Math.max(today, 0));
   paintDayBar(today, +g.dataset.show);
   LANES.forEach(L => {
     const all = s.tasks.filter(x => (x.lane || "tech") === L.id && x.k !== "recap"), dn = all.filter(x => s.checks[x.id]).length;
@@ -193,8 +200,12 @@ $("wkSave").onclick = () => {
 $("wkDel").onclick = async () => { if (!cur) return; if (!(await askConfirm("למחוק את המשימה?"))) return;
   const s = S(); s.tasks = s.tasks.filter(t => t.id !== cur); put(s); closeSheet(); renderWk(); };
 $("wkAdd").onclick = () => openSheet(null);
-$("wkNew").onclick = async () => { if (!(await askConfirm("שבוע חדש: לנקות את כל הסימונים?"))) return;
-  const s = S(); s.checks = {}; s.sent = {}; s.conf = {}; put(s); renderWk(); toast("הסימונים נוקו"); };
+/* new week: this week by today's date, or the next one if the board is already on it; all ticks cleared, tasks kept */
+$("wkNew").onclick = async () => { const s0 = S(), cur = wkStart(s0), now = sunOf(new Date());
+  const nx = cur >= now ? new Date(cur.getFullYear(), cur.getMonth(), cur.getDate() + 7) : now, end = new Date(nx.getFullYear(), nx.getMonth(), nx.getDate() + 6);
+  if (!(await askConfirm(`שבוע חדש ${dm(nx)}–${dm(end)}: לנקות את כל הסימונים?`))) return;
+  const s = S(); s.checks = {}; s.sent = {}; s.conf = {}; s.sub = {}; s.wk = ymd(nx); put(s);
+  const g = $("wkGrid"); if (g) delete g.dataset.show; renderWk(); toast("עברנו לשבוע " + dm(nx) + "–" + dm(end)); };
 $("wkReset").onclick = async () => { if (!(await askConfirm("לאפס את כל הלוח לטיוטה המקורית?"))) return; put(fresh()); renderWk(); };
 
 document.querySelectorAll('[data-view="wk"]').forEach(b => b.addEventListener("click", renderWk));
