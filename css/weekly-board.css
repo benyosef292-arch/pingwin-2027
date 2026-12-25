@@ -2,6 +2,7 @@
 /* עבודה שוטפת: week board, days across, one row per task type */
 #view-wk{--wk-recap:#E7EEFB;--wk-fun:#FCEFE2}
 body:not(.pg-owner) .wk-own{display:none!important}
+body:not(.pg-edit) .wk-ed{display:none!important}   /* 25.12.26: "שבוע חדש" for the team link too */
 #noTeamBar{position:sticky;top:0;z-index:60;display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 16px;background:#FFF4E5;color:#7A3E00;border-bottom:1px solid #F5C58A;font-size:14px;line-height:1.4}#noTeamBar button{background:none;border:0;font-size:20px;line-height:1;color:inherit;cursor:pointer;padding:0 4px}
 .wk-top{display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px}
 .wk-h{font-size:clamp(22px,2.4vw,30px);font-weight:700;color:var(--slate);margin:0}
