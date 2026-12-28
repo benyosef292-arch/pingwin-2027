@@ -502,6 +502,16 @@
     <button class="wk-btn wk-del" id="wkDel" type="button">מחיקה</button>
   </div>
 </aside>
+<aside id="wkList" hidden role="dialog" aria-modal="true" aria-labelledby="wkListT">
+  <div class="wl-top">
+    <div class="wl-hd"><h3 id="wkListT"></h3>
+      <button class="wk-btn wk-q" id="wkListEdit" type="button" hidden>עריכה</button>
+      <button class="wk-btn" id="wkListClose" type="button">סגירה</button></div>
+    <p id="wkListN"></p>
+    <div id="wkListP"></div>
+  </div>
+  <div id="wkListB"></div>
+</aside>
 <aside id="wkMsg" hidden aria-label="נוסח ההודעה">
   <h3 id="wkMsgT"></h3>
   <p id="wkMsgN" class="wk-sub"></p>
@@ -521,6 +531,7 @@
 <script src="data/whatsapp-seed-lm.js"></script>
 <script src="data/meeting-tasks-seed.js"></script>
 <script src="data/weekly-changes-seed.js"></script>
+<script src="pages/weekly-checklist.js"></script>
 <script src="pages/weekly-routine.js"></script>
 <link rel="stylesheet" href="css/uxpro.css">
 <script src="components/uxpro.js"></script>
@@ -543,6 +554,7 @@
 <script src="pages/prep-week.js"></script>
 
 <link rel="stylesheet" href="css/weekly-msg-fix.css">
+<link rel="stylesheet" href="css/weekly-checklist.css">
 <link rel="stylesheet" href="css/whatsapp-groups.css">
 <link rel="stylesheet" href="css/supplier-tracking.css">
 <script src="pages/whatsapp-groups.js"></script>
