@@ -25,7 +25,8 @@ html[data-theme="dark"] :is(#wkListN .full,.wk-n.full){color:#6CCB9A}
 .wl-r.one:has(input:checked) .nm{color:var(--muted);text-decoration:line-through}
 .wl-big{grid-column:span 2;justify-self:center;width:72px;height:32px;padding:0;border:0;border-radius:6px;color:#fff!important;font-size:18px;font-weight:800;line-height:1;cursor:pointer}
 .wl-big.ok{background:var(--run-green)!important}
-.wl-ph,.wl-off{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0}
+.wl-pick{width:100%;min-height:44px;margin:0 0 8px;font-weight:600}
+.wl-ph{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0}
 .wl-ph b{font-size:16px}
 .wl-pg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .wl-p{display:flex;align-items:center;min-height:48px;padding:0 10px;border:1px solid var(--hair);border-radius:6px;cursor:pointer}
@@ -33,5 +34,4 @@ html[data-theme="dark"] :is(#wkListN .full,.wk-n.full){color:#6CCB9A}
 .wl-p:has(input:not(:checked)) .nm{color:var(--muted);font-weight:400}
 .wl-go{position:sticky;bottom:12px;width:100%;min-height:48px;margin:16px 0;font-size:16px}
 .wl-off{border-top:1px solid var(--hair);padding:12px 0 24px;font-size:14px;color:var(--muted)}
-.wl-off .wk-btn{flex:none}
 #wkList :focus-visible{outline:2px solid var(--run-blue);outline-offset:2px}
