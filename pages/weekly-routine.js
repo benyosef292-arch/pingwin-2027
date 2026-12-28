@@ -4,7 +4,7 @@
 const WK_KEY = "penguin-weekly";
 const DAYS = ["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
 const WHO = {"בן":"#6941C6","יותם":"#0E7490","דורון":"#8B5A2B","קרן":"#B42370","כולם":"#475966"};
-const LANES = [{id:"cl",n:"לו״ז עם הלקוחות"},{id:"tech",n:"משימות טכניות"},{id:"wa",n:"הודעות וואטצאפ · וואלטורנס"},{id:"walm",n:"הודעות וואטצאפ · לה מנואר"}];
+const LANES = [{id:"cl",n:"לו״ז עם הלקוחות"},{id:"tech",n:"משימות טכניות"},{id:"bus",n:"אוטובוסים"},{id:"wa",n:"הודעות וואטצאפ · וואלטורנס"},{id:"walm",n:"הודעות וואטצאפ · לה מנואר"}];
 const SEED = [
  {d:0,t:"סגירת קופה קטנה"},
  {d:0,t:"דוח סיכום הגעה ועזיבה"},
@@ -37,14 +37,15 @@ const EXTRA_SEED = [{id:"vid1",d:4,t:"סרטון דירה בחמ״ל וואלט�
 const MEET = MEET_SEED.map((x,i) => ({...x, o:SEED.length + 1 + i}));
 SEED.forEach(t => { if (DEADLINE_NOTES[t.id] && !t.note) t.note = DEADLINE_NOTES[t.id]; });
 SEED.push(...EXTRA_SEED, ...MEET, ...WA_SEED, ...WA_SEED_LM);
-const fresh = () => wkMigrate2911({tasks:JSON.parse(JSON.stringify(SEED)),checks:{},sent:{},conf:{},sub:{},n:SEED.length,v:1});
+const migrate = s => wkMigrate2812(wkMigrate2911(s));
+const fresh = () => migrate({tasks:JSON.parse(JSON.stringify(SEED)),checks:{},sent:{},conf:{},sub:{},n:SEED.length,v:1});
 const S = () => { const s = tstore(WK_KEY); if (!Array.isArray(s.tasks)) return fresh();
   const addIn = (flag, seed) => { if (s[flag]) return; s[flag] = 1; seed.forEach(w => { if (!s.tasks.some(t => t.id === w.id)) s.tasks.push(JSON.parse(JSON.stringify(w))); }); };
   addIn("waIn", WA_SEED); addIn("waLmIn", WA_SEED_LM); addIn("vidIn", EXTRA_SEED); addIn("meetIn", MEET); /* 14.11.26: La Manoir messages join boards saved before them */
   if (!s.dlIn){ s.dlIn = 1; s.tasks.forEach(t => { if (DEADLINE_NOTES[t.id] && !t.note) t.note = DEADLINE_NOTES[t.id]; }); }
   if (!s.skiIn){ s.skiIn = 1; const k = s.tasks.find(t => t.id === "s8"), it = "לברר סקי פס משפחתי"; /* 18.11.26 (Ben) */
     if (k && !(k.items || []).includes(it)) k.items = [...(k.items || []), it]; }
-  return wkMigrate2911(s); };
+  return migrate(s); };
 const put = s => tsave(WK_KEY, s);
 const E = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $ = id => document.getElementById(id);

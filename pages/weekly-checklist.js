@@ -51,7 +51,7 @@ const WkList = (() => {
     const live = rows(x).filter(it => !isNone(s, x, it)), off = rows(x).filter(it => isNone(s, x, it));
     const pick = `<button type="button" class="wk-btn wl-pick" data-f="more|" data-more="1">${x.t.includes("מלונות") ? "בחירת מלונות השבוע" : "מי השבוע?"}</button>`;
     return pick + (live.length ? '<div class="wl-r wl-h" aria-hidden="true"><span>נשלח</span><span>אושר</span><span></span></div>' : "") + live.map(it => recapRow(s, x, it)).join("")
-      + (off.length ? `<div class="wl-off">אין השבוע: ${off.map(wrap).join(", ")}</div>` : "");
+      + (off.length ? `<div class="wl-off">אין השבוע: ${off.map(it => `<bdi>${wrap(it)}</bdi>`).join(", ")}</div>` : "");
   }
   function subRow(s, x, it){
     const k = x.id + "|" + it;
