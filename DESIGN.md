@@ -93,4 +93,5 @@ mode, falling snow, gold accents.
 ## Weekly board (עבודה שוטפת, Ben 28.12.26)
 - A card in a day column holds only: box on the right, title, one quiet line (deadline, count), progress bar. No lists inside a column.
 - Any list (ricco hotels, envelope items) opens in the side panel `#wkList` (`pages/weekly-checklist.js`), full width on phones.
+- Ricco lists open on "who has clients this week" (all ticked, untick the others); only those stay in the list, names only.
 - Bar: blue = sent, green = confirmed / done. Category names are full-width bands, not a column.

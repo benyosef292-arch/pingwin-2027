@@ -186,7 +186,7 @@ $("wkAdd").onclick = () => openSheet(null);
 $("wkNew").onclick = async () => { const cur = wkStart(S()), now = satOf(new Date());
   const nx = cur >= now ? plus(cur, 7) : now, end = plus(nx, 7);
   if (!(await askConfirm(`שבוע חדש ${dm(nx)}–${dm(end)}: לנקות את כל הסימונים?`))) return;
-  const s = S(); s.checks = {}; s.sent = {}; s.conf = {}; s.sub = {}; s.wk = ymd(nx); put(s);
+  const s = S(); s.checks = {}; s.sent = {}; s.conf = {}; s.sub = {}; s.pick = {}; s.wk = ymd(nx); put(s);
   const g = $("wkGrid"); if (g) delete g.dataset.show; renderWk(); toast("עברנו לשבוע " + dm(nx) + "–" + dm(end)); };
 $("wkReset").onclick = async () => { if (!(await askConfirm("לאפס את כל הלוח לטיוטה המקורית?"))) return; put(fresh()); renderWk(); };
 
