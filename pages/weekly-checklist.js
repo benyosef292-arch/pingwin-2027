@@ -39,7 +39,8 @@ const WkList = (() => {
      s.pick[id] = 1 once done; "שבוע חדש" clears it. Everything starts ticked, so a forgotten hotel stays visible. */
   let picking = false;
   const isNone = (s, x, it) => s.sent[x.id + "|" + it] === NONE;
-  const picked = (s, x) => !!(s.pick && s.pick[x.id]) || rows(x).length < 3 || rows(x).some(it => s.sent[x.id + "|" + it] === 1 || s.conf[x.id + "|" + it]);
+  const chosen = (s, x) => !!(s.pick && s.pick[x.id]) || rows(x).length < 3;   /* false: the panel opens on the choice */
+  const picked = (s, x) => chosen(s, x) || rows(x).some(it => s.sent[x.id + "|" + it] === 1 || s.conf[x.id + "|" + it]);
   function pickView(s, x){
     const all = rows(x), on = all.filter(it => !isNone(s, x, it)).length;
     return `<div class="wl-ph"><b>למי יש לקוחות השבוע?</b><button type="button" class="wk-btn" data-f="all|" data-all="${on === all.length ? 0 : 1}">${on === all.length ? "ניקוי הכל" : "סימון הכל"}</button></div>`
@@ -48,8 +49,9 @@ const WkList = (() => {
   }
   function recapView(s, x){
     const live = rows(x).filter(it => !isNone(s, x, it)), off = rows(x).filter(it => isNone(s, x, it));
-    return (live.length ? '<div class="wl-r wl-h" aria-hidden="true"><span>נשלח</span><span>אושר</span><span></span></div>' : "") + live.map(it => recapRow(s, x, it)).join("")
-      + `<div class="wl-off"><span>${off.length ? "אין השבוע: " + off.map(wrap).join(", ") : ""}</span><button type="button" class="wk-btn" data-f="more|" data-more="1">שינוי הבחירה</button></div>`;
+    const pick = `<button type="button" class="wk-btn wl-pick" data-f="more|" data-more="1">${x.t.includes("מלונות") ? "בחירת מלונות השבוע" : "מי השבוע?"}</button>`;
+    return pick + (live.length ? '<div class="wl-r wl-h" aria-hidden="true"><span>נשלח</span><span>אושר</span><span></span></div>' : "") + live.map(it => recapRow(s, x, it)).join("")
+      + (off.length ? `<div class="wl-off">אין השבוע: ${off.map(wrap).join(", ")}</div>` : "");
   }
   function subRow(s, x, it){
     const k = x.id + "|" + it;
@@ -70,7 +72,7 @@ const WkList = (() => {
       const nb = q(kind + key) || q("conf" + key); if (nb) nb.focus(); }
     $("wkListEdit").hidden = !PG_OWNER;
   }
-  function open(id){ openId = id; const s = ctx.get(), x = s.tasks.find(t => t.id === id); picking = !!x && x.k === "recap" && !picked(s, x); $("wkScrim").hidden = false; $("wkList").hidden = false; paint(); $("wkList").scrollTop = 0; $("wkListClose").focus(); }
+  function open(id){ openId = id; const s = ctx.get(), x = s.tasks.find(t => t.id === id); picking = !!x && x.k === "recap" && !chosen(s, x); $("wkScrim").hidden = false; $("wkList").hidden = false; paint(); $("wkList").scrollTop = 0; $("wkListClose").focus(); }
   function close(){
     if (!openId) return;
     const id = openId; openId = null; $("wkList").hidden = true; $("wkScrim").hidden = true;
