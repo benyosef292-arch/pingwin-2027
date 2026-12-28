@@ -89,3 +89,8 @@ mode, falling snow, gold accents.
 ## Warehouse tab 3.11.26 (`style#inv`, doc `inv`)
 - One row per item: name, quantity (− / + when it is a plain number), note. Owner site is fixed in the seed (no picker, Ben 3.11).
 - Items of other sites: orange edge/select, and a handover card per site at the top with a tick on the right.
+
+## Weekly board (עבודה שוטפת, Ben 28.12.26)
+- A card in a day column holds only: box on the right, title, one quiet line (deadline, count), progress bar. No lists inside a column.
+- Any list (ricco hotels, envelope items) opens in the side panel `#wkList` (`pages/weekly-checklist.js`), full width on phones.
+- Bar: blue = sent, green = confirmed / done. Category names are full-width bands, not a column.

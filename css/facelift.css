@@ -57,7 +57,6 @@ input,select,textarea{accent-color:var(--run-green)}
 #view-wk{--wk-recap:#E7EEFB;--wk-fun:#FCEFE2}
 .wk-colh.today{box-shadow:inset 0 -3px 0 var(--marker)!important}
 .wk-c.isdone{border-color:var(--run-green)!important}
-.wk-sb.s1{background:var(--run-green)!important;border-color:var(--run-green)!important}
 
 /* search dialog keeps its one shadow */
 .qf-it[aria-selected="true"]{background:var(--tint2)!important}

@@ -56,37 +56,23 @@ const sorted = (s,d,l) => s.tasks.filter(x => x.d === d && (l == null || (x.lane
 /* open / closed state is per viewer */
 const OPEN_KEY = "penguin-wk-open";
 const openSet = () => { try { return JSON.parse(localStorage.getItem(OPEN_KEY) || "{}") || {}; } catch(e){ return {}; } };
-const fold = (id, head, list) => { const on = !!openSet()[id];
-  return `<button type="button" class="wk-tg" data-tg="${E(id)}" aria-expanded="${on}">${head}<i aria-hidden="true">▾</i></button>${on ? list : ""}`; };
 const isOpen = id => !!openSet()[id];
 function toggleOpen(id, def){ const o = openSet(); o[id] = !(id in o ? o[id] : def); try { localStorage.setItem(OPEN_KEY, JSON.stringify(o)); } catch(e){} }
 function card(s,x){
-  const time = x.from ? `<span class="wk-time">${E(x.from)}${x.to ? "–" + E(x.to) : ""}</span>` : (x.note ? `<span class="wk-time none">${E(x.note)}</span>` : "");
+  const when = x.from ? `<span class="wk-time">${E(x.from)}${x.to ? "–" + E(x.to) : ""}</span>` : x.note ? `<span>${E(x.note)}</span>` : "";
   const who = x.who ? `<span class="wk-who" style="color:${WHO[x.who] || "inherit"}">${E(x.who)}</span>` : "";
+  const list = WkList.has(x), p = list && WkList.progress(s, x);   /* the list itself opens in the side panel */
   let body = "";
-  if (x.k === "recap"){
-    const its = x.items.length ? x.items : [x.t]; let sent = 0, conf = 0, need = 0, h = "";
-    its.forEach(it => { const ck = x.id + "|" + it, st = s.sent[ck] || 0, c = !!s.conf[ck], nt = WK_RECAP_NOTES[ck];
-      if (st !== 2){ need++; if (st === 1) sent++; if (c) conf++; }
-      const lbl = st === 1 ? "נשלח" : st === 2 ? "אין לקוחות השבוע" : "לא נשלח";
-      const nm = `<span class="nm">${E(it)}${nt ? `<small>${E(nt)}</small>` : ""}</span>`;
-      /* Ben 29.11: sent + confirmed = one big green tick, not relevant = one big X */
-      if (st === 1 && c) h += `<div class="wk-rr big"><button type="button" class="wk-big ok" data-unconf="${E(ck)}" aria-label="${E(it)}: נשלח ואושר" title="נשלח ואושר">✓</button>${nm}</div>`;
-      else if (st === 2) h += `<div class="wk-rr big nocl"><button type="button" class="wk-big no" data-sent="${E(ck)}" aria-label="${E(it)}: לא רלוונטי השבוע" title="לא רלוונטי השבוע">✕</button>${nm}</div>`;
-      else h += `<div class="wk-rr"><button type="button" class="wk-sb s${st}" data-sent="${E(ck)}" aria-label="${E(it)}: ${lbl}" title="${lbl}">${st === 1 ? "✓" : ""}</button><input type="checkbox" class="wk-cf" data-conf="${E(ck)}" ${c ? "checked" : ""} aria-label="${E(it)}: הספק אישר">${nm}</div>`; });
-    const prog = `נשלח ${sent}/${need} · אושר ${conf}/${need}`, list = `<div class="wk-x"><div class="wk-rh"><span>נשלח</span><span>אושר</span><span></span></div>${h}</div>`;
-    body = its.length > 2 ? fold(x.id, `<span class="wk-prog ${need && conf === need ? "full" : ""}">${prog}</span>`, list) : `<span class="wk-prog ${need && conf === need ? "full" : ""}">${prog}</span>${list}`;
-  } else if (x.items.length){   /* sub-items tick one by one; more than 2 fold */
-    const dn = x.items.filter(it => s.sub && s.sub[x.id + "|" + it]).length;
-    const list = `<div class="wk-x wk-subs">${x.items.map(it => { const k = x.id + "|" + it; return `<label class="wk-si"><input type="checkbox" class="wk-dn" data-sub="${E(k)}" ${s.sub && s.sub[k] ? "checked" : ""}><span>${E(it)}</span></label>`; }).join("")}</div>`;
-    body = x.items.length > 2 ? fold(x.id, `<span class="wk-prog ${dn === x.items.length ? "full" : ""}">${dn}/${x.items.length}</span>`, list) : list;
-  }
   if (isWa(x) && !x.msg) body += `<span class="wk-time none">אין נוסח עדיין</span>`;
   if (x.msg || (isWa(x) && PG_EDIT)) body += `<div class="wk-msg"><button type="button" class="wk-mb" data-msgv="${x.id}">נוסח</button><button type="button" class="wk-mb" data-msgc="${x.id}">העתקה</button></div>`;
   const dn = x.k !== "recap" && !!s.checks[x.id];
-  const box = x.k === "recap" ? "" : `<span class="wk-x"><input type="checkbox" class="wk-dn" data-done="${x.id}" ${dn ? "checked" : ""} aria-label="${E(x.t)} בוצע"></span>`;
-  const cls = x.k === "recap" ? "recap" : x.k === "fun" ? "fun" : "";
-  return `<div class="wk-c ${cls} ${dn ? "isdone" : ""}" draggable="${PG_OWNER}" ${PG_OWNER ? 'tabindex="0" role="button"' : ""} data-id="${x.id}"><div class="wk-row">${box}<div class="wk-b">${time}<span class="wk-t">${E(x.t)}</span>${body}${who}</div></div></div>`;
+  const box = x.k === "recap" ? `<span class="wk-st ${p.full ? "full" : ""}" aria-hidden="true">${p.full ? "✓" : ""}</span>`
+    : `<span class="wk-x"><input type="checkbox" class="wk-dn" data-done="${x.id}" ${dn ? "checked" : ""} aria-label="${E(x.t)} בוצע"></span>`;
+  const cls = x.k === "recap" ? "recap" : x.k === "fun" ? "fun" : "", done = dn || (x.k === "recap" && p.full);
+  const meta = when || list || who ? `<span class="wk-meta">${when}${list ? `<span class="wk-n ${p.full ? "full" : ""}">${p.text}</span>` : ""}${who}</span>` : "";
+  const title = `<span class="wk-t">${WkList.wrap(x.t)}</span>`;
+  const main = list ? `<div class="wk-open" role="button" tabindex="0" data-list="${x.id}" aria-haspopup="dialog">${title}${meta}${WkList.bar(p)}</div>` : title + meta;
+  return `<div class="wk-c ${cls} ${done ? "isdone" : ""} ${list ? "haslist" : ""}" draggable="${PG_OWNER}" ${PG_OWNER && !list ? 'tabindex="0" role="button"' : ""} data-id="${x.id}"><div class="wk-row">${box}<div class="wk-b">${main}</div></div>${body}</div>`;
 }
 /* 25.12.26 (Ben): the board belongs to a season week, Saturday to Saturday, saved as s.wk = "YYYY-MM-DD" of its arrival Saturday */
 const ymd = t => t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
@@ -100,17 +86,17 @@ function renderWk(){
   const g = $("wkGrid"); if (!g) return;
   const s = S(), now = new Date(), a = wkStart(s), off = Math.round((plus(now, 0) - a) / 864e5), today = off >= 0 && off <= 7 ? now.getDay() : -1;
   const sub = $("wkWeek"); if (sub) sub.textContent = "שבוע " + dm(a) + "–" + dm(plus(a, 7));
-  let h = '<div class="wk-colh wk-corner"></div>' + DAYS.map((n,d) => `<div class="wk-colh ${d === today ? "today" : ""}" data-day="${d}">${n} <small class="wk-dt">${colDate(s, d)}</small></div>`).join("");
+  let h = DAYS.map((n,d) => `<div class="wk-colh ${d === today ? "today" : ""}" data-day="${d}">${n} <small class="wk-dt">${colDate(s, d)}</small></div>`).join("");
   if (g.dataset.show == null) g.dataset.show = String(Math.max(today, 0));
   paintDayBar(today, +g.dataset.show);
   LANES.forEach(L => {
-    const all = s.tasks.filter(x => (x.lane || "tech") === L.id && x.k !== "recap"), dn = all.filter(x => s.checks[x.id]).length;
+    const all = s.tasks.filter(x => (x.lane || "tech") === L.id), dn = all.filter(x => x.k === "recap" ? WkList.progress(s, x).full : s.checks[x.id]).length;
     const wa = L.id === "wa" || L.id === "walm", shut = wa && !isOpen("lane:" + L.id);   /* Ben 29.11: messages fold */
-    h += `<div class="wk-lane">${wa ? `<button type="button" class="wk-tg wk-lt" data-tg="lane:${L.id}" aria-expanded="${!shut}">${L.n}<i aria-hidden="true">▾</i></button>` : L.n}<small>${all.length ? dn + "/" + all.length : ""}</small></div>`;
+    h += `<div class="wk-lane"><div class="wk-ln">${wa ? `<button type="button" class="wk-tg wk-lt" data-tg="lane:${L.id}" aria-expanded="${!shut}">${L.n}<i aria-hidden="true">▾</i></button>` : L.n}<small>${all.length ? dn + "/" + all.length : ""}</small></div></div>`;
     DAYS.forEach((n,d) => { const ts = sorted(s,d,L.id);
-      h += `<div class="wk-cell ${shut ? "shut" : ""}" data-day="${d}" data-lane="${L.id}">${!ts.length ? '<div class="wk-empty">—</div>' : shut ? `<div class="wk-empty">${ts.filter(x => s.checks[x.id]).length}/${ts.length} נשלחו</div>` : ts.map(x => card(s,x)).join("")}</div>`; });
+      h += `<div class="wk-cell ${shut ? "shut" : ""} ${d === today ? "today" : ""}" data-day="${d}" data-lane="${L.id}">${!ts.length ? "" : shut ? `<div class="wk-empty">${ts.filter(x => s.checks[x.id]).length}/${ts.length}</div>` : ts.map(x => card(s,x)).join("")}</div>`; });
   });
-  g.innerHTML = h;
+  g.innerHTML = h; WkList.paint();
 }
 window.renderWk = renderWk;
 /* phone: one day at a time */
@@ -124,25 +110,18 @@ $("wkDayBar").addEventListener("click", e => { const b = e.target.closest("butto
 
 const grid = $("wkGrid");
 grid.addEventListener("change", e => { const t = e.target, s = S();
-  if (t.dataset.conf){ if (t.checked) s.conf[t.dataset.conf] = 1; else delete s.conf[t.dataset.conf]; }
-  else if (t.dataset.done){ if (t.checked) s.checks[t.dataset.done] = 1; else delete s.checks[t.dataset.done]; }
-  else if (t.dataset.sub){ s.sub = s.sub || {}; if (t.checked) s.sub[t.dataset.sub] = 1; else delete s.sub[t.dataset.sub]; }
+  if (t.dataset.done){ if (t.checked) s.checks[t.dataset.done] = 1; else delete s.checks[t.dataset.done]; }
   else return;
   put(s); renderWk(); });
 grid.addEventListener("click", e => {
   const tg = e.target.closest("[data-tg]");
   if (tg){ toggleOpen(tg.dataset.tg, false); renderWk(); const nb = grid.querySelector(`[data-tg="${CSS.escape(tg.dataset.tg)}"]`); if (nb) nb.focus(); return; }
-  const uc = e.target.closest("[data-unconf]");
-  if (uc){ const s = S(); delete s.conf[uc.dataset.unconf]; put(s); renderWk(); return; }
-  const b = e.target.closest("[data-sent]");
-  if (b){ const s = S(), k = b.dataset.sent, n = ((s.sent[k] || 0) + 1) % 3;
-    if (n) s.sent[k] = n; else delete s.sent[k]; if (n === 2) delete s.conf[k];
-    put(s); renderWk(); const nb = grid.querySelector(`[data-sent="${CSS.escape(k)}"]`); if (nb) nb.focus(); return; }
   const mv = e.target.closest("[data-msgv],[data-msgc]");
   if (mv){ const x = S().tasks.find(t => t.id === (mv.dataset.msgv || mv.dataset.msgc)); if (!x) return;
     if (mv.dataset.msgc) copyText(x.msg, "ההודעה הועתקה"); else openMsg(x); return; }
   if (e.target.closest(".wk-x")) return;
-  const c = e.target.closest(".wk-c"); if (c && PG_OWNER) openSheet(c.dataset.id);
+  const c = e.target.closest(".wk-c"); if (!c) return;
+  if (c.classList.contains("haslist")) WkList.open(c.dataset.id); else if (PG_OWNER) openSheet(c.dataset.id);
 });
 /* message reader: full text + copy */
 let msgX = null;
@@ -157,7 +136,8 @@ $("wkMsgCancel").onclick = () => msgMode(false);
 $("wkMsgSave").onclick = () => { if (!msgX) return; const s = S(), x = s.tasks.find(t => t.id === msgX.id); if (!x) return;
   x.msg = $("wkMsgEd").value.replace(/\s+$/, ""); put(s); msgX = x; $("wkMsgB").textContent = x.msg; msgMode(false); renderWk(); toast("ההודעה נשמרה"); };
 $("wkMsgClose").onclick = closeMsg;
-grid.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("wk-c") && PG_OWNER){ e.preventDefault(); openSheet(e.target.dataset.id); } });
+grid.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.dataset.list){ e.preventDefault(); WkList.open(e.target.dataset.list); return; }
+  if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("wk-c") && PG_OWNER){ e.preventDefault(); openSheet(e.target.dataset.id); } });
 let dragId = null;
 grid.addEventListener("dragstart", e => { const c = e.target.closest && e.target.closest(".wk-c"); if (!c || !PG_OWNER) return; dragId = c.dataset.id; c.classList.add("dragging"); try { e.dataTransfer.setData("text/plain", dragId); } catch(_){} });
 grid.addEventListener("dragend", () => { dragId = null; grid.querySelectorAll(".over").forEach(x => x.classList.remove("over")); renderWk(); });
@@ -187,8 +167,8 @@ function openSheet(id){
   $("wkScrim").hidden = false; $("wkSheet").hidden = false; $("wkTitle").focus();
 }
 const closeSheet = () => { $("wkScrim").hidden = true; $("wkSheet").hidden = true; cur = null; };
-$("wkCancel").onclick = closeSheet; $("wkScrim").onclick = () => { closeSheet(); closeMsg(); };
-document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (!$("wkMsg").hidden) closeMsg(); else if (!$("wkSheet").hidden) closeSheet(); });
+$("wkCancel").onclick = closeSheet; $("wkScrim").onclick = () => { closeSheet(); closeMsg(); WkList.close(); };
+document.addEventListener("keydown", e => { if (e.key !== "Escape") return; WkList.close(); if (!$("wkMsg").hidden) closeMsg(); else if (!$("wkSheet").hidden) closeSheet(); });
 $("wkSave").onclick = () => {
   const t = $("wkTitle").value.trim(); if (!t){ $("wkTitle").focus(); return; }
   const s = S(); let x = cur && s.tasks.find(q => q.id === cur);
@@ -210,6 +190,7 @@ $("wkNew").onclick = async () => { const cur = wkStart(S()), now = satOf(new Dat
   const g = $("wkGrid"); if (g) delete g.dataset.show; renderWk(); toast("עברנו לשבוע " + dm(nx) + "–" + dm(end)); };
 $("wkReset").onclick = async () => { if (!(await askConfirm("לאפס את כל הלוח לטיוטה המקורית?"))) return; put(fresh()); renderWk(); };
 
+WkList.init({get:S, put, render:renderWk, edit:openSheet});
 document.querySelectorAll('[data-view="wk"]').forEach(b => b.addEventListener("click", renderWk));
 (window.claude && claude.use ? claude.use("user") : Promise.resolve(null)).then(() => setTimeout(renderWk, 50)).catch(() => {});
 renderWk();

@@ -11,15 +11,14 @@ select.own[data-who="כולם"]{background:none!important;border-color:transpare
   .wk-daybar button[aria-pressed="true"]{background:var(--slate);border-color:var(--slate);color:#fff}
   .wk-daybar button:focus-visible{outline:2px solid var(--run-blue);outline-offset:2px}
   .wk-board{overflow-x:visible}
-  .wk-grid{min-width:0;grid-template-columns:88px minmax(0,1fr)}
+  .wk-grid{min-width:0;grid-template-columns:minmax(0,1fr)}
+  .wk-cell{border-inline-start:0}
+  .wk-cell:empty{min-height:12px}
   .wk-grid[data-show="0"] [data-day]:not([data-day="0"]){display:none}.wk-grid[data-show="1"] [data-day]:not([data-day="1"]){display:none}.wk-grid[data-show="2"] [data-day]:not([data-day="2"]){display:none}.wk-grid[data-show="3"] [data-day]:not([data-day="3"]){display:none}.wk-grid[data-show="4"] [data-day]:not([data-day="4"]){display:none}.wk-grid[data-show="5"] [data-day]:not([data-day="5"]){display:none}.wk-grid[data-show="6"] [data-day]:not([data-day="6"]){display:none}
-  .wk-rh,.wk-rr{grid-template-columns:40px 40px minmax(0,1fr)}
-  .wk-rr{min-height:44px}
 }
 @media (pointer:coarse){
   .task .box{width:24px;height:24px}
-  .wk-dn,.wk-cf,.qs-done{width:24px;height:24px}
-  .wk-sb{width:30px;height:30px}
+  .wk-dn,.wk-st,.qs-done{width:24px;height:24px}
   .wk-row>.wk-x{padding:0}
   .wk-x{position:relative}
 }

@@ -14,15 +14,15 @@
 }
 
 /* text floor 12px (chips, counters, labels) */
-.tab .pill,.ce,.own,.ttag,.cat-count,.cat-dl i,.cat-dl span,.pl-chip em,.pl-who span,.wk-rh span,
+.tab .pill,.ce,.own,.ttag,.cat-count,.cat-dl i,.cat-dl span,.pl-chip em,.pl-who span,
 .sup-f label span,.sup-id em,.wf-chip span,.tq,#view-team small,.qf-btn kbd,.dlpick span,.qs-head i,
 #view-overview .ci em,#view-overview .hi em,#view-overview .ssn-today span,#view-overview li .n{font-size:12px!important}
 .own{line-height:1.6!important}
 
 /* checkboxes: border 3.5:1 on white (was 2.6:1) */
-.box,.wk-sb{border-color:#7A8B98!important}
+.box{border-color:#7A8B98!important}
 .box{width:20px;height:20px}
-.wk-dn,.wk-cf{width:20px;height:20px}
+.wk-dn{width:20px;height:20px}
 /* open questions: same box as task rows (was a faint 1.6:1 border, no tick) */
 .qs-chk span{width:20px!important;height:20px!important;border:1.5px solid #7A8B98!important;border-radius:5px!important;display:grid!important;place-items:center;color:#fff;font-size:13px;font-weight:700;line-height:1}
 .qs-chk input:checked + span{background:var(--run-green)!important;border-color:var(--run-green)!important;box-shadow:none!important}
